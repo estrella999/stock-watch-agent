@@ -1,0 +1,27 @@
+"use client";
+
+import { useState } from "react";
+import { usePathname } from "next/navigation";
+import Navbar from "./Navbar";
+import Sidebar from "./Sidebar";
+import DisclaimerBanner from "./DisclaimerBanner";
+
+export default function AppShell({ children }: { children: React.ReactNode }) {
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const pathname = usePathname();
+  const isHome = pathname === "/";
+
+  return (
+    <div className="flex flex-col h-screen overflow-hidden">
+      <DisclaimerBanner />
+      <Navbar
+        onMenuToggle={() => setSidebarOpen(!sidebarOpen)}
+        hideSearch={isHome}
+      />
+      <div className="flex flex-1 min-h-0">
+        <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+        <main className="flex-1 overflow-y-auto p-4 sm:p-6">{children}</main>
+      </div>
+    </div>
+  );
+}
