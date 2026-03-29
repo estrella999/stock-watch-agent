@@ -1,4 +1,8 @@
+"use client";
+
 import type { StockQuote, RiskLevel, RiskTrend } from "@/types";
+import { useLocale } from "@/i18n/context";
+import { tSector, tTheme } from "@/i18n/helpers";
 import RiskBadge from "@/components/badges/RiskBadge";
 import TrendBadge from "@/components/badges/TrendBadge";
 
@@ -20,11 +24,11 @@ function PerfCell({ label, tooltip, value }: { label: string; tooltip: string; v
       ? "text-risk-low"
       : value < 0
         ? "text-risk-high"
-        : "text-slate-400";
+        : "text-[var(--color-text-muted)]";
   const sign = value > 0 ? "+" : "";
   return (
     <div className="flex flex-col items-center gap-0.5" title={tooltip}>
-      <span className="text-[10px] text-slate-500 uppercase">{label}</span>
+      <span className="text-[10px] text-[var(--color-text-muted)] uppercase">{label}</span>
       <span className={`text-sm font-medium ${color}`}>
         {sign}
         {value.toFixed(2)}%
@@ -44,82 +48,66 @@ export default function StockHeaderCard({
   inWatchlist,
   inPortfolio,
 }: StockHeaderCardProps) {
+  const { t, locale } = useLocale();
   return (
-    <div className="rounded-xl bg-surface-raised border border-surface-border p-4 sm:p-5">
+    <div className="rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] p-4 sm:p-5">
       {/* Top row */}
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-xl sm:text-2xl font-bold text-white">{quote.ticker}</h1>
+            <h1 className="text-xl sm:text-2xl font-bold text-[var(--color-text)]">{quote.ticker}</h1>
             <RiskBadge level={riskLevel} />
             <TrendBadge trend={riskTrend} />
           </div>
-          <p className="text-sm text-slate-400 mt-0.5">
-            {quote.company_name} &middot; {quote.sector}
+          <p className="text-sm text-[var(--color-text-muted)] mt-0.5">
+            {quote.company_name} &middot; {tSector(t, quote.sector)}
             {quote.theme && (
-              <span className="text-slate-500"> &middot; {quote.theme}</span>
+              <span className="text-[var(--color-text-muted)]"> &middot; {tTheme(t, quote.theme)}</span>
             )}
           </p>
         </div>
         <div className="sm:text-right">
-          <p className="text-xl sm:text-2xl font-bold text-white">
+          <p className="text-xl sm:text-2xl font-bold text-[var(--color-text)]">
             ${quote.current_price.toFixed(2)}
           </p>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Updated {new Date(quote.updated_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+          <p className="text-xs text-[var(--color-text-muted)] mt-0.5">
+            {t.stock.updated} {new Date(quote.updated_at).toLocaleDateString(locale === "zh" ? "zh-CN" : "en-US", { month: "short", day: "numeric", year: "numeric" })}
           </p>
         </div>
       </div>
 
       {/* Performance row */}
-      <div className="mt-4 pt-4 border-t border-surface-border">
-        <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 block mb-2">Price Performance</span>
+      <div className="mt-4 pt-4 border-t border-[var(--color-border)]">
+        <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)] block mb-2">{t.stock.pricePerformance}</span>
       </div>
       <div className="flex items-center justify-between sm:justify-start sm:gap-6">
-        <PerfCell label="1 Day" tooltip="1 Day Return" value={quote.perf_1d} />
-        <PerfCell label="5 Day" tooltip="5 Day Return" value={quote.perf_5d} />
-        <PerfCell label="1 Mo" tooltip="1 Month Return" value={quote.perf_1m} />
-        <PerfCell label="1 Year" tooltip="1 Year Return" value={quote.perf_1y} />
+        <PerfCell label={t.stock.oneDay} tooltip={t.stock.oneDayReturn} value={quote.perf_1d} />
+        <PerfCell label={t.stock.fiveDay} tooltip={t.stock.fiveDayReturn} value={quote.perf_5d} />
+        <PerfCell label={t.stock.oneMonth} tooltip={t.stock.oneMonthReturn} value={quote.perf_1m} />
+        <PerfCell label={t.stock.oneYear} tooltip={t.stock.oneYearReturn} value={quote.perf_1y} />
       </div>
 
-      {/* Actions — grid on mobile for better touch targets */}
-      <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 mt-4 pt-4 border-t border-surface-border">
-        <ActionButton
-          onClick={onAddWatchlist}
-          active={inWatchlist}
-          label={inWatchlist ? "★ In Watchlist" : "☆ Add to Watchlist"}
-        />
-        <ActionButton onClick={onAddCompare} label="Compare" />
-        <ActionButton
-          onClick={onAddPortfolio}
-          active={inPortfolio}
-          label={inPortfolio ? "In Portfolio" : "Add to Portfolio"}
-        />
-        <ActionButton onClick={onSetAlert} label="Set Alert" />
+      {/* Actions */}
+      <div className="mt-4 pt-4 border-t border-[var(--color-border)]">
+        <button
+          onClick={onSetAlert}
+          className="w-full sm:w-auto px-4 py-2.5 rounded-btn bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-sm font-medium transition-colors mb-2"
+        >
+          {t.stock.setAlert}
+        </button>
+        <div className="flex items-center gap-4 text-xs">
+          <button onClick={onAddWatchlist} className="text-[var(--color-text-muted)] hover:text-[var(--color-primary)] transition-colors">
+            {inWatchlist ? t.stock.inWatchlist : t.stock.addToWatchlist}
+          </button>
+          <button onClick={onAddCompare} className="text-[var(--color-text-muted)] hover:text-[var(--color-primary)] transition-colors">
+            {t.common.compare}
+          </button>
+          <button onClick={onAddPortfolio} className="text-[var(--color-text-muted)] hover:text-[var(--color-primary)] transition-colors">
+            {inPortfolio ? t.stock.inPortfolio : t.stock.addToPortfolio}
+          </button>
+        </div>
       </div>
     </div>
   );
 }
 
-function ActionButton({
-  onClick,
-  label,
-  active,
-}: {
-  onClick?: () => void;
-  label: string;
-  active?: boolean;
-}) {
-  return (
-    <button
-      onClick={onClick}
-      className={`px-3 py-2.5 sm:py-1.5 text-xs rounded-md border transition-all duration-150 active:scale-[0.96] ${
-        active
-          ? "bg-accent/15 text-accent-hover border-accent/30 hover:bg-accent/25"
-          : "text-slate-400 border-surface-border hover:text-slate-200 hover:border-slate-500 hover:bg-surface-overlay/50"
-      }`}
-    >
-      {label}
-    </button>
-  );
-}

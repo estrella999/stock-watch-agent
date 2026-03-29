@@ -5,39 +5,55 @@ const config: Config = {
     "./src/app/**/*.{ts,tsx}",
     "./src/components/**/*.{ts,tsx}",
   ],
+  darkMode: "class",
   theme: {
     extend: {
       colors: {
+        bg: "var(--color-bg)",
         surface: {
-          DEFAULT: "#0f1117",
-          raised: "#161824",
-          overlay: "#1c1f2e",
-          border: "#2a2d3e",
+          DEFAULT: "var(--color-surface)",
+          raised: "var(--color-surface)", // cards use surface
+          overlay: "var(--color-surface-overlay)",
+          border: "var(--color-border)",
         },
         accent: {
-          DEFAULT: "#6366f1",
-          hover: "#818cf8",
+          DEFAULT: "var(--color-primary)",
+          hover: "var(--color-primary-hover)",
         },
         risk: {
-          low: "#22c55e",
-          medium: "#f59e0b",
-          high: "#ef4444",
+          low: "var(--color-success)",
+          medium: "var(--color-warning)",
+          high: "var(--color-caution)",
         },
         sentiment: {
-          bullish: "#22c55e",
-          bearish: "#ef4444",
-          neutral: "#94a3b8",
+          bullish: "var(--color-success)",
+          bearish: "var(--color-caution)",
+          neutral: "var(--color-text-muted)",
         },
         trend: {
-          rising: "#ef4444",
-          stable: "#94a3b8",
-          falling: "#22c55e",
+          rising: "var(--color-caution)",
+          stable: "var(--color-text-muted)",
+          falling: "var(--color-success)",
         },
         plan: {
-          DEFAULT: "#6366f1",
-          light: "#818cf8",
-          muted: "#4f46e5",
+          DEFAULT: "var(--color-primary)",
+          light: "var(--color-primary-hover)",
+          muted: "var(--color-primary)",
         },
+      },
+      fontFamily: {
+        display: ["var(--font-display)", "system-ui", "sans-serif"],
+        body: ["var(--font-body)", "system-ui", "sans-serif"],
+      },
+      borderRadius: {
+        card: "16px",
+        tile: "12px",
+        btn: "10px",
+        tag: "6px",
+      },
+      boxShadow: {
+        card: "0 1px 3px rgba(0, 0, 0, 0.04)",
+        "card-hover": "0 2px 8px rgba(0, 0, 0, 0.08)",
       },
     },
   },

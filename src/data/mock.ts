@@ -29,6 +29,9 @@ export const mockQuotes: Record<string, StockQuote> = {
     perf_1m: -2.37,
     perf_1y: 18.92,
     updated_at: "2026-03-16T16:00:00Z",
+    market_cap: 3450,
+    pe_ratio: 32.5,
+    eps: 7.00,
   },
   NVDA: {
     ticker: "NVDA",
@@ -41,6 +44,9 @@ export const mockQuotes: Record<string, StockQuote> = {
     perf_1m: 8.23,
     perf_1y: 95.41,
     updated_at: "2026-03-16T16:00:00Z",
+    market_cap: 2180,
+    pe_ratio: 65.2,
+    eps: 13.48,
   },
   TSLA: {
     ticker: "TSLA",
@@ -53,6 +59,9 @@ export const mockQuotes: Record<string, StockQuote> = {
     perf_1m: -12.55,
     perf_1y: -8.73,
     updated_at: "2026-03-16T16:00:00Z",
+    market_cap: 580,
+    pe_ratio: 48.3,
+    eps: 3.81,
   },
   MSFT: {
     ticker: "MSFT",
@@ -65,6 +74,9 @@ export const mockQuotes: Record<string, StockQuote> = {
     perf_1m: 1.45,
     perf_1y: 12.36,
     updated_at: "2026-03-16T16:00:00Z",
+    market_cap: 3100,
+    pe_ratio: 35.8,
+    eps: 11.62,
   },
   META: {
     ticker: "META",
@@ -77,6 +89,159 @@ export const mockQuotes: Record<string, StockQuote> = {
     perf_1m: 3.18,
     perf_1y: 42.67,
     updated_at: "2026-03-16T16:00:00Z",
+    market_cap: 1280,
+    pe_ratio: 26.4,
+    eps: 19.42,
+  },
+  GOOG: {
+    ticker: "GOOG",
+    company_name: "Alphabet Inc.",
+    sector: "Technology",
+    theme: "Search / Cloud / AI",
+    current_price: 178.50,
+    perf_1d: 0.85,
+    perf_5d: 2.1,
+    perf_1m: 4.5,
+    perf_1y: 28.3,
+    updated_at: "2026-03-16T16:00:00Z",
+    market_cap: 2200,
+    pe_ratio: 24.1,
+    eps: 7.41,
+  },
+  AMD: {
+    ticker: "AMD",
+    company_name: "Advanced Micro Devices",
+    sector: "Technology",
+    theme: "Semiconductors",
+    current_price: 162.80,
+    perf_1d: 1.45,
+    perf_5d: 3.8,
+    perf_1m: -5.2,
+    perf_1y: 15.6,
+    updated_at: "2026-03-16T16:00:00Z",
+    market_cap: 265,
+    pe_ratio: 42.8,
+    eps: 3.80,
+  },
+  SMCI: {
+    ticker: "SMCI",
+    company_name: "Super Micro Computer",
+    sector: "Technology",
+    theme: "AI Infrastructure",
+    current_price: 42.15,
+    perf_1d: -4.2,
+    perf_5d: -8.5,
+    perf_1m: -22.3,
+    perf_1y: -55.8,
+    updated_at: "2026-03-16T16:00:00Z",
+    market_cap: 14,
+    pe_ratio: 12.5,
+    eps: 3.37,
+  },
+  VOO: {
+    ticker: "VOO",
+    company_name: "Vanguard S&P 500 ETF",
+    sector: "Index Fund",
+    theme: "S&P 500",
+    current_price: 498.20,
+    perf_1d: 0.15,
+    perf_5d: 0.8,
+    perf_1m: 1.2,
+    perf_1y: 22.5,
+    updated_at: "2026-03-16T16:00:00Z",
+    market_cap: undefined,
+    pe_ratio: undefined,
+    eps: undefined,
+  },
+  QQQ: {
+    ticker: "QQQ",
+    company_name: "Invesco QQQ Trust",
+    sector: "Index Fund",
+    theme: "Nasdaq-100",
+    current_price: 485.60,
+    perf_1d: 0.42,
+    perf_5d: 1.5,
+    perf_1m: 2.8,
+    perf_1y: 30.1,
+    updated_at: "2026-03-16T16:00:00Z",
+    market_cap: undefined,
+    pe_ratio: undefined,
+    eps: undefined,
+  },
+  COST: {
+    ticker: "COST",
+    company_name: "Costco Wholesale",
+    sector: "Consumer Staples",
+    theme: "Retail / Membership",
+    current_price: 912.30,
+    perf_1d: 0.22,
+    perf_5d: 0.5,
+    perf_1m: 3.1,
+    perf_1y: 35.2,
+    updated_at: "2026-03-16T16:00:00Z",
+    market_cap: 405,
+    pe_ratio: 55.2,
+    eps: 16.52,
+  },
+  KO: {
+    ticker: "KO",
+    company_name: "Coca-Cola",
+    sector: "Consumer Staples",
+    theme: "Beverages / Dividends",
+    current_price: 62.45,
+    perf_1d: -0.18,
+    perf_5d: -0.3,
+    perf_1m: 1.5,
+    perf_1y: 8.2,
+    updated_at: "2026-03-16T16:00:00Z",
+    market_cap: 275,
+    pe_ratio: 25.8,
+    eps: 2.42,
+  },
+  SOXL: {
+    ticker: "SOXL",
+    company_name: "Direxion Semiconductor Bull 3X",
+    sector: "Leveraged ETF",
+    theme: "3x Semiconductors",
+    current_price: 28.90,
+    perf_1d: 3.5,
+    perf_5d: 8.2,
+    perf_1m: -12.5,
+    perf_1y: 22.8,
+    updated_at: "2026-03-16T16:00:00Z",
+    market_cap: undefined,
+    pe_ratio: undefined,
+    eps: undefined,
+  },
+  ARM: {
+    ticker: "ARM",
+    company_name: "Arm Holdings",
+    sector: "Technology",
+    theme: "Chip Design / IP Licensing",
+    current_price: 145.20,
+    perf_1d: 2.1,
+    perf_5d: 5.3,
+    perf_1m: 8.7,
+    perf_1y: 85.4,
+    updated_at: "2026-03-16T16:00:00Z",
+    market_cap: 148,
+    pe_ratio: 185.0,
+    eps: 0.78,
+  },
+  AMZN: {
+    ticker: "AMZN",
+    company_name: "Amazon.com",
+    sector: "Consumer Discretionary",
+    theme: "E-commerce / Cloud",
+    current_price: 192.30,
+    perf_1d: 0.65,
+    perf_5d: 1.8,
+    perf_1m: 5.2,
+    perf_1y: 32.5,
+    updated_at: "2026-03-16T16:00:00Z",
+    market_cap: 2050,
+    pe_ratio: 58.3,
+    eps: 3.30,
   },
 };
 
@@ -369,6 +534,301 @@ export const mockNews: Record<string, NewsItem[]> = {
       rationale: "User milestone is positive but monetization timeline remains uncertain.",
     },
   ],
+  GOOG: [
+    {
+      id: "news-goog-001",
+      ticker: "GOOG",
+      title: "Google AI Overviews drive 15% increase in Search engagement",
+      source: "Bloomberg",
+      url: "#",
+      published_at: "2026-03-15T10:30:00Z",
+      sentiment: "bullish",
+      importance: "high",
+      rationale: "AI-enhanced Search strengthens core ad revenue moat and validates AI integration strategy.",
+    },
+    {
+      id: "news-goog-002",
+      ticker: "GOOG",
+      title: "DOJ antitrust trial enters remedy phase for Google Search monopoly",
+      source: "Reuters",
+      url: "#",
+      published_at: "2026-03-14T14:00:00Z",
+      sentiment: "bearish",
+      importance: "high",
+      rationale: "Structural remedies could force Search distribution changes, impacting ad revenue model.",
+    },
+    {
+      id: "news-goog-003",
+      ticker: "GOOG",
+      title: "Google Cloud Platform revenue accelerates to $12B quarterly run rate",
+      source: "CNBC",
+      url: "#",
+      published_at: "2026-03-13T09:00:00Z",
+      sentiment: "bullish",
+      importance: "medium",
+      rationale: "Cloud growth narrows gap with AWS and Azure, supporting diversification thesis.",
+    },
+  ],
+  AMD: [
+    {
+      id: "news-amd-001",
+      ticker: "AMD",
+      title: "AMD MI350 AI accelerator benchmarks rival NVIDIA in inference workloads",
+      source: "AnandTech",
+      url: "#",
+      published_at: "2026-03-15T11:00:00Z",
+      sentiment: "bullish",
+      importance: "high",
+      rationale: "Competitive benchmark results strengthen AMD's position in the AI accelerator market against NVIDIA dominance.",
+    },
+    {
+      id: "news-amd-002",
+      ticker: "AMD",
+      title: "AMD wins $2B data center contract with major cloud provider",
+      source: "Bloomberg",
+      url: "#",
+      published_at: "2026-03-14T08:30:00Z",
+      sentiment: "bullish",
+      importance: "high",
+      rationale: "Large contract validates enterprise demand for AMD server CPUs and AI chips in hyperscale deployments.",
+    },
+    {
+      id: "news-amd-003",
+      ticker: "AMD",
+      title: "New US export restrictions may limit AMD chip sales to China",
+      source: "WSJ",
+      url: "#",
+      published_at: "2026-03-13T13:00:00Z",
+      sentiment: "bearish",
+      importance: "medium",
+      rationale: "China export risk could reduce revenue from a key market, though AMD has been diversifying geographically.",
+    },
+  ],
+  SMCI: [
+    {
+      id: "news-smci-001",
+      ticker: "SMCI",
+      title: "Super Micro delays 10-K filing amid ongoing accounting review",
+      source: "Reuters",
+      url: "#",
+      published_at: "2026-03-15T16:00:00Z",
+      sentiment: "bearish",
+      importance: "high",
+      rationale: "Repeated filing delays raise governance red flags and risk Nasdaq delisting proceedings.",
+    },
+    {
+      id: "news-smci-002",
+      ticker: "SMCI",
+      title: "SEC opens formal inquiry into Super Micro financial reporting practices",
+      source: "WSJ",
+      url: "#",
+      published_at: "2026-03-14T10:00:00Z",
+      sentiment: "bearish",
+      importance: "high",
+      rationale: "Formal SEC inquiry elevates legal and compliance risk significantly beyond prior informal review.",
+    },
+    {
+      id: "news-smci-003",
+      ticker: "SMCI",
+      title: "Despite controversy, Super Micro AI server shipments grow 80% YoY",
+      source: "Bloomberg",
+      url: "#",
+      published_at: "2026-03-13T11:30:00Z",
+      sentiment: "bullish",
+      importance: "medium",
+      rationale: "Strong underlying demand for AI server infrastructure, but governance issues overshadow fundamentals.",
+    },
+  ],
+  VOO: [
+    {
+      id: "news-voo-001",
+      ticker: "VOO",
+      title: "S&P 500 continues steady climb amid broadening market participation",
+      source: "Bloomberg",
+      url: "#",
+      published_at: "2026-03-15T08:00:00Z",
+      sentiment: "bullish",
+      importance: "medium",
+      rationale: "Broader market rally beyond mega-cap tech supports index-level stability and reduces concentration risk.",
+    },
+    {
+      id: "news-voo-002",
+      ticker: "VOO",
+      title: "Vanguard S&P 500 ETF surpasses $500B in assets under management",
+      source: "Financial Times",
+      url: "#",
+      published_at: "2026-03-12T09:00:00Z",
+      sentiment: "neutral",
+      importance: "low",
+      rationale: "AUM milestone reflects continued passive investment flows but has no direct impact on index performance.",
+    },
+  ],
+  QQQ: [
+    {
+      id: "news-qqq-001",
+      ticker: "QQQ",
+      title: "Tech earnings season expected to drive Nasdaq-100 volatility",
+      source: "Barron's",
+      url: "#",
+      published_at: "2026-03-15T07:30:00Z",
+      sentiment: "neutral",
+      importance: "medium",
+      rationale: "Upcoming mega-cap tech earnings could create near-term volatility in Nasdaq-heavy portfolios.",
+    },
+    {
+      id: "news-qqq-002",
+      ticker: "QQQ",
+      title: "Analysts warn Nasdaq-100 AI concentration risk at historic highs",
+      source: "Reuters",
+      url: "#",
+      published_at: "2026-03-13T10:00:00Z",
+      sentiment: "bearish",
+      importance: "medium",
+      rationale: "Top 7 holdings represent 45% of index weight, creating outsized sensitivity to AI sentiment shifts.",
+    },
+  ],
+  COST: [
+    {
+      id: "news-cost-001",
+      ticker: "COST",
+      title: "Costco membership renewals hit record 93% rate in latest quarter",
+      source: "Bloomberg",
+      url: "#",
+      published_at: "2026-03-14T09:30:00Z",
+      sentiment: "bullish",
+      importance: "high",
+      rationale: "Record renewal rate validates Costco's membership model and supports predictable recurring revenue.",
+    },
+    {
+      id: "news-cost-002",
+      ticker: "COST",
+      title: "Costco accelerates international expansion with 12 new warehouse openings planned",
+      source: "Reuters",
+      url: "#",
+      published_at: "2026-03-12T11:00:00Z",
+      sentiment: "bullish",
+      importance: "medium",
+      rationale: "International growth runway extends addressable market, particularly in Asia and Europe.",
+    },
+  ],
+  KO: [
+    {
+      id: "news-ko-001",
+      ticker: "KO",
+      title: "Coca-Cola raises annual dividend for 64th consecutive year",
+      source: "CNBC",
+      url: "#",
+      published_at: "2026-03-14T12:00:00Z",
+      sentiment: "bullish",
+      importance: "medium",
+      rationale: "Dividend aristocrat status reinforced; 3.2% yield remains attractive for income-focused investors.",
+    },
+    {
+      id: "news-ko-002",
+      ticker: "KO",
+      title: "Coca-Cola reports strong volume growth in emerging markets",
+      source: "Bloomberg",
+      url: "#",
+      published_at: "2026-03-12T08:00:00Z",
+      sentiment: "bullish",
+      importance: "medium",
+      rationale: "Emerging market volume growth offsets mature market saturation and supports long-term revenue expansion.",
+    },
+  ],
+  SOXL: [
+    {
+      id: "news-soxl-001",
+      ticker: "SOXL",
+      title: "Semiconductor cycle entering expansion phase, benefiting leveraged ETFs",
+      source: "Barron's",
+      url: "#",
+      published_at: "2026-03-15T09:00:00Z",
+      sentiment: "bullish",
+      importance: "medium",
+      rationale: "Cyclical upswing amplified by 3x leverage could produce outsized gains, but also amplifies downside risk.",
+    },
+    {
+      id: "news-soxl-002",
+      ticker: "SOXL",
+      title: "Leveraged ETF risks highlighted as semiconductor volatility persists",
+      source: "WSJ",
+      url: "#",
+      published_at: "2026-03-13T14:30:00Z",
+      sentiment: "bearish",
+      importance: "medium",
+      rationale: "Daily rebalancing decay and 3x leverage create significant tracking error over holding periods longer than one day.",
+    },
+  ],
+  ARM: [
+    {
+      id: "news-arm-001",
+      ticker: "ARM",
+      title: "Arm expands AI edge computing partnerships with major device makers",
+      source: "Reuters",
+      url: "#",
+      published_at: "2026-03-15T13:00:00Z",
+      sentiment: "bullish",
+      importance: "high",
+      rationale: "Edge AI partnerships broaden Arm's addressable market beyond mobile into IoT, automotive, and data center.",
+    },
+    {
+      id: "news-arm-002",
+      ticker: "ARM",
+      title: "Arm licensing revenue surges 35% as v9 architecture adoption accelerates",
+      source: "Bloomberg",
+      url: "#",
+      published_at: "2026-03-14T10:00:00Z",
+      sentiment: "bullish",
+      importance: "high",
+      rationale: "v9 architecture commands higher royalty rates, directly boosting per-chip revenue for Arm's IP licensing model.",
+    },
+    {
+      id: "news-arm-003",
+      ticker: "ARM",
+      title: "Analysts debate whether Arm's premium valuation is justified",
+      source: "Financial Times",
+      url: "#",
+      published_at: "2026-03-13T08:30:00Z",
+      sentiment: "bearish",
+      importance: "medium",
+      rationale: "Trading at 80x forward earnings, valuation debate creates headline risk even as fundamentals improve.",
+    },
+  ],
+  AMZN: [
+    {
+      id: "news-amzn-001",
+      ticker: "AMZN",
+      title: "AWS revenue growth reaccelerates to 22% YoY on AI workload demand",
+      source: "Bloomberg",
+      url: "#",
+      published_at: "2026-03-15T09:30:00Z",
+      sentiment: "bullish",
+      importance: "high",
+      rationale: "AWS reacceleration driven by AI workloads validates Amazon's cloud infrastructure investments.",
+    },
+    {
+      id: "news-amzn-002",
+      ticker: "AMZN",
+      title: "Amazon retail margins improve for third consecutive quarter",
+      source: "CNBC",
+      url: "#",
+      published_at: "2026-03-14T11:00:00Z",
+      sentiment: "bullish",
+      importance: "medium",
+      rationale: "Sustained margin improvement in retail segment signals successful cost optimization and fulfillment efficiency.",
+    },
+    {
+      id: "news-amzn-003",
+      ticker: "AMZN",
+      title: "Amazon invests $15B in same-day delivery logistics network expansion",
+      source: "Reuters",
+      url: "#",
+      published_at: "2026-03-13T14:00:00Z",
+      sentiment: "neutral",
+      importance: "medium",
+      rationale: "Heavy capex investment strengthens competitive moat but pressures near-term free cash flow.",
+    },
+  ],
 };
 
 // ── Risk Profiles ────────────────────────────────────────────
@@ -459,6 +919,176 @@ export const mockRiskProfiles: Record<string, RiskProfile> = {
     trend_explanation:
       "7-day risk score rose from 44 to 52 driven by the EU regulatory fine. 30-day score stable around 50 as prior positives offset.",
   },
+  GOOG: {
+    ticker: "GOOG",
+    volatility_1y: 0.26,
+    max_drawdown_1y: -14.2,
+    short_term_vol_shift: 0.02,
+    negative_news_count_7d: 1,
+    high_importance_bearish_news_count_7d: 1,
+    abnormal_move_flag: false,
+    risk_level: "low",
+    risk_score: 22,
+    risk_trend_7d: "stable",
+    risk_trend_30d: "stable",
+    risk_rationale:
+      "Low volatility (26%), moderate drawdown (-14.2%), one high-importance bearish item (antitrust) offset by strong AI Search momentum. No abnormal moves.",
+    trend_explanation:
+      "Risk score stable at 22 over both 7-day and 30-day windows. Antitrust risk is long-duration and already priced in.",
+  },
+  AMD: {
+    ticker: "AMD",
+    volatility_1y: 0.42,
+    max_drawdown_1y: -28.5,
+    short_term_vol_shift: 0.06,
+    negative_news_count_7d: 1,
+    high_importance_bearish_news_count_7d: 0,
+    abnormal_move_flag: false,
+    risk_level: "medium",
+    risk_score: 45,
+    risk_trend_7d: "rising",
+    risk_trend_30d: "stable",
+    risk_rationale:
+      "Elevated volatility (42%) and notable drawdown (-28.5%). One negative news item (export risk) is medium importance. Strong recent product momentum partially offsets.",
+    trend_explanation:
+      "7-day risk score rose from 40 to 45 on China export headline. 30-day score stable at 45 range as competitive wins offset geopolitical headwinds.",
+  },
+  SMCI: {
+    ticker: "SMCI",
+    volatility_1y: 0.72,
+    max_drawdown_1y: -65.3,
+    short_term_vol_shift: 0.18,
+    negative_news_count_7d: 2,
+    high_importance_bearish_news_count_7d: 2,
+    abnormal_move_flag: true,
+    risk_level: "high",
+    risk_score: 85,
+    risk_trend_7d: "rising",
+    risk_trend_30d: "rising",
+    risk_rationale:
+      "Very high volatility (72%), severe drawdown (-65.3%), large vol shift (+18%), 2 high-importance bearish events (accounting delay, SEC inquiry), abnormal move flag triggered.",
+    trend_explanation:
+      "Risk score surged from 72 to 85 over 7 days as SEC inquiry compounded accounting concerns. 30-day trend also rising from 60. Governance risk is the dominant driver.",
+  },
+  VOO: {
+    ticker: "VOO",
+    volatility_1y: 0.14,
+    max_drawdown_1y: -6.2,
+    short_term_vol_shift: 0.01,
+    negative_news_count_7d: 0,
+    high_importance_bearish_news_count_7d: 0,
+    abnormal_move_flag: false,
+    risk_level: "low",
+    risk_score: 8,
+    risk_trend_7d: "stable",
+    risk_trend_30d: "stable",
+    risk_rationale:
+      "Very low volatility (14%), shallow drawdown (-6.2%), zero negative news. Broad index diversification provides inherent risk dampening.",
+    trend_explanation:
+      "Risk score stable at 8 across all windows. Index-level diversification smooths individual stock volatility.",
+  },
+  QQQ: {
+    ticker: "QQQ",
+    volatility_1y: 0.18,
+    max_drawdown_1y: -8.5,
+    short_term_vol_shift: 0.02,
+    negative_news_count_7d: 1,
+    high_importance_bearish_news_count_7d: 0,
+    abnormal_move_flag: false,
+    risk_level: "low",
+    risk_score: 15,
+    risk_trend_7d: "stable",
+    risk_trend_30d: "falling",
+    risk_rationale:
+      "Low volatility (18%), modest drawdown (-8.5%), one bearish item on concentration risk. Tech-heavy but diversified across 100 names.",
+    trend_explanation:
+      "7-day score flat at 15. 30-day score improved from 20 to 15 as tech earnings fears eased.",
+  },
+  COST: {
+    ticker: "COST",
+    volatility_1y: 0.16,
+    max_drawdown_1y: -7.8,
+    short_term_vol_shift: 0.01,
+    negative_news_count_7d: 0,
+    high_importance_bearish_news_count_7d: 0,
+    abnormal_move_flag: false,
+    risk_level: "low",
+    risk_score: 12,
+    risk_trend_7d: "stable",
+    risk_trend_30d: "stable",
+    risk_rationale:
+      "Low volatility (16%), shallow drawdown (-7.8%), zero negative news. Defensive consumer staples profile with high membership renewal rates.",
+    trend_explanation:
+      "Risk score stable at 12 across both windows. Consistent defensive performance with no material risk factor changes.",
+  },
+  KO: {
+    ticker: "KO",
+    volatility_1y: 0.12,
+    max_drawdown_1y: -5.1,
+    short_term_vol_shift: 0.01,
+    negative_news_count_7d: 0,
+    high_importance_bearish_news_count_7d: 0,
+    abnormal_move_flag: false,
+    risk_level: "low",
+    risk_score: 10,
+    risk_trend_7d: "stable",
+    risk_trend_30d: "stable",
+    risk_rationale:
+      "Very low volatility (12%), minimal drawdown (-5.1%), zero negative news. Classic dividend aristocrat with defensive characteristics.",
+    trend_explanation:
+      "Risk score stable at 10 across both windows. Dividend aristocrat status and defensive sector provide stability floor.",
+  },
+  SOXL: {
+    ticker: "SOXL",
+    volatility_1y: 0.85,
+    max_drawdown_1y: -52.4,
+    short_term_vol_shift: 0.15,
+    negative_news_count_7d: 1,
+    high_importance_bearish_news_count_7d: 0,
+    abnormal_move_flag: false,
+    risk_level: "high",
+    risk_score: 75,
+    risk_trend_7d: "rising",
+    risk_trend_30d: "stable",
+    risk_rationale:
+      "Extremely high volatility (85%) due to 3x leverage. Severe drawdown (-52.4%). Large vol shift (+15%). Leverage decay risk is structural.",
+    trend_explanation:
+      "7-day score rose from 68 to 75 as semiconductor sector volatility increased. 30-day score stable around 72 as leverage-driven risk is structural.",
+  },
+  ARM: {
+    ticker: "ARM",
+    volatility_1y: 0.48,
+    max_drawdown_1y: -25.8,
+    short_term_vol_shift: 0.04,
+    negative_news_count_7d: 1,
+    high_importance_bearish_news_count_7d: 0,
+    abnormal_move_flag: false,
+    risk_level: "medium",
+    risk_score: 42,
+    risk_trend_7d: "stable",
+    risk_trend_30d: "falling",
+    risk_rationale:
+      "Elevated volatility (48%) and notable drawdown (-25.8%). One medium-importance bearish item (valuation debate). Strong momentum offsets risk factors.",
+    trend_explanation:
+      "7-day score stable at 42. 30-day score improved from 50 to 42 as licensing revenue growth reduced fundamental uncertainty.",
+  },
+  AMZN: {
+    ticker: "AMZN",
+    volatility_1y: 0.22,
+    max_drawdown_1y: -11.3,
+    short_term_vol_shift: 0.02,
+    negative_news_count_7d: 0,
+    high_importance_bearish_news_count_7d: 0,
+    abnormal_move_flag: false,
+    risk_level: "low",
+    risk_score: 20,
+    risk_trend_7d: "stable",
+    risk_trend_30d: "stable",
+    risk_rationale:
+      "Low volatility (22%), moderate drawdown (-11.3%), zero negative news. Diversified revenue streams across AWS, retail, and advertising provide stability.",
+    trend_explanation:
+      "Risk score stable at 20 across both windows. Balanced news flow and steady fundamentals maintain low risk posture.",
+  },
 };
 
 // ── Research Summaries ───────────────────────────────────────
@@ -533,6 +1163,146 @@ export const mockResearch: Record<string, ResearchSummary> = {
     confidence: "medium",
     confidence_rationale:
       "EU fine amount confirmed ($1.2B), but appeal filings and EU member state regulatory responses have not yet been published. Data coverage capped at medium until official follow-up documents are available.",
+  },
+  GOOG: {
+    ticker: "GOOG",
+    business_overview:
+      "Alphabet operates Google Search, YouTube, Google Cloud, and other technology businesses. Search advertising remains the primary revenue driver (~57%), with Cloud (~11%) as the fastest-growing segment. The company is investing heavily in AI across all product lines.",
+    performance_snapshot:
+      "GOOG is up 0.85% today, 2.1% over 5 days, 4.5% over 1 month, and 28.3% over 1 year at $178.50. Steady appreciation driven by AI Search momentum and Cloud growth acceleration.",
+    news_events_summary:
+      "AI Overviews driving 15% Search engagement increase (bullish, high) is the key positive. DOJ antitrust remedy phase (bearish, high) is the primary risk. Cloud revenue acceleration to $12B run rate (bullish, medium) supports diversification narrative.",
+    risk_signals_summary:
+      "Risk level is LOW with a score of 22. Volatility at 26% is contained, drawdown moderate at -14.2%. Antitrust is a long-duration risk already reflected in valuation. Risk trends stable on both windows.",
+    confidence: "high",
+    confidence_rationale:
+      "All data sources available. Antitrust timeline is well-documented. AI Search engagement data is first-party and reliable. Cloud revenue figures are from earnings disclosure.",
+  },
+  AMD: {
+    ticker: "AMD",
+    business_overview:
+      "AMD designs and sells semiconductor products including CPUs (Ryzen, EPYC), GPUs (Radeon, Instinct), and adaptive computing chips (Xilinx). The company competes with Intel in CPUs and NVIDIA in AI accelerators. Data center segment is the primary growth driver.",
+    performance_snapshot:
+      "AMD is up 1.45% today, 3.8% over 5 days, down 5.2% over 1 month, and up 15.6% over 1 year at $162.80. Near-term volatility reflects mixed signals between AI chip wins and geopolitical headwinds.",
+    news_events_summary:
+      "MI350 benchmark results rivaling NVIDIA (bullish, high) and $2B cloud contract win (bullish, high) are strong positives. New US-China export restrictions (bearish, medium) create a geopolitical headwind for the China-exposed revenue base.",
+    risk_signals_summary:
+      "Risk level is MEDIUM with a score of 45. Elevated volatility (42%) and notable drawdown (-28.5%). 7-day trend rising due to export restriction headline. Upcoming earnings add event risk.",
+    confidence: "medium",
+    confidence_rationale:
+      "Benchmark data is from independent source. Contract value is reported but not yet reflected in earnings. Export restriction scope is still being finalized — confidence capped at medium until regulation text is published.",
+  },
+  SMCI: {
+    ticker: "SMCI",
+    business_overview:
+      "Super Micro Computer designs and manufactures high-performance server and storage solutions, with a focus on AI/ML workloads. The company provides GPU-optimized server platforms for data centers and is a key player in AI infrastructure buildout.",
+    performance_snapshot:
+      "SMCI is down 4.2% today, -8.5% over 5 days, -22.3% over 1 month, and -55.8% over 1 year at $42.15. Severe underperformance driven by accounting and governance concerns that overshadow strong underlying demand.",
+    news_events_summary:
+      "Governance crisis dominates: 10-K filing delay (bearish, high) and formal SEC inquiry (bearish, high) create existential risk. AI server shipment growth of 80% YoY (bullish, medium) shows underlying demand remains strong but is overshadowed by compliance issues.",
+    risk_signals_summary:
+      "Risk level is HIGH with a score of 85. Very high volatility (72%), severe drawdown (-65.3%), abnormal move flag active. 2 high-importance bearish events. Risk trend rising on both 7-day and 30-day windows. This is the highest-risk stock in the coverage universe.",
+    confidence: "medium",
+    confidence_rationale:
+      "SEC inquiry is confirmed but scope and outcome are uncertain. Accounting review results are not yet available. Revenue and shipment data may be unreliable given auditing concerns. Confidence capped at medium due to financial reporting uncertainty.",
+  },
+  VOO: {
+    ticker: "VOO",
+    business_overview:
+      "Vanguard S&P 500 ETF tracks the S&P 500 Index, providing diversified exposure to 500 large-cap US companies. With an expense ratio of 0.03%, it is one of the most cost-efficient ways to gain broad US equity market exposure.",
+    performance_snapshot:
+      "VOO is up 0.15% today, 0.8% over 5 days, 1.2% over 1 month, and 22.5% over 1 year at $498.20. Steady appreciation reflecting broad market strength and broadening participation beyond mega-cap tech.",
+    news_events_summary:
+      "Market participation broadening (bullish, medium) supports continued index stability. AUM milestone at $500B (neutral, low) reflects passive investment trend. No material negative catalysts at the index level.",
+    risk_signals_summary:
+      "Risk level is LOW with a score of 8. Very low volatility (14%), shallow drawdown (-6.2%), zero negative news. This is the lowest-risk asset in the coverage universe due to broad index diversification.",
+    confidence: "high",
+    confidence_rationale:
+      "Index-level data is highly reliable. Diversification across 500 stocks smooths individual stock noise. No pending events that could materially shift risk profile.",
+  },
+  QQQ: {
+    ticker: "QQQ",
+    business_overview:
+      "Invesco QQQ Trust tracks the Nasdaq-100 Index, providing exposure to the 100 largest non-financial companies on the Nasdaq. Heavily weighted toward technology, with top holdings including Apple, Microsoft, NVIDIA, Amazon, and Meta.",
+    performance_snapshot:
+      "QQQ is up 0.42% today, 1.5% over 5 days, 2.8% over 1 month, and 30.1% over 1 year at $485.60. Strong performance driven by AI and tech momentum, outpacing the broader S&P 500.",
+    news_events_summary:
+      "Tech earnings season approaching (neutral, medium) could drive near-term volatility. Concentration risk warning (bearish, medium) highlights dependence on top 7 holdings. Overall backdrop remains constructive for tech-heavy exposure.",
+    risk_signals_summary:
+      "Risk level is LOW with a score of 15. Low volatility (18%), modest drawdown (-8.5%). Concentration risk in AI names is the primary structural concern. 30-day trend improving as earnings fears ease.",
+    confidence: "high",
+    confidence_rationale:
+      "Index composition and weighting data is publicly available and reliable. Concentration metrics are factual. Earnings calendar is known. No conflicting data sources.",
+  },
+  COST: {
+    ticker: "COST",
+    business_overview:
+      "Costco Wholesale operates a chain of membership-only warehouse clubs. Revenue is driven by merchandise sales with high volume and low margins, supplemented by high-margin membership fees. The company operates 870+ warehouses globally.",
+    performance_snapshot:
+      "COST is up 0.22% today, 0.5% over 5 days, 3.1% over 1 month, and 35.2% over 1 year at $912.30. Consistent outperformance reflecting defensive quality and membership model durability.",
+    news_events_summary:
+      "Record 93% membership renewal rate (bullish, high) validates the business model's resilience. International expansion plans with 12 new warehouses (bullish, medium) extend the growth runway. No negative catalysts in the current cycle.",
+    risk_signals_summary:
+      "Risk level is LOW with a score of 12. Low volatility (16%), shallow drawdown (-7.8%), zero negative news. Defensive consumer staples profile provides stability in uncertain markets.",
+    confidence: "high",
+    confidence_rationale:
+      "Membership renewal data is from company filings. Expansion plans are confirmed and funded. Consistent operational metrics provide high data reliability.",
+  },
+  KO: {
+    ticker: "KO",
+    business_overview:
+      "Coca-Cola manufactures and distributes beverages worldwide, including carbonated soft drinks, water, juices, and energy drinks. The company operates through a global bottling partner network and generates ~70% of revenue from international markets.",
+    performance_snapshot:
+      "KO is down 0.18% today, -0.3% over 5 days, up 1.5% over 1 month, and up 8.2% over 1 year at $62.45. Low-beta performance consistent with dividend aristocrat profile and defensive positioning.",
+    news_events_summary:
+      "64th consecutive annual dividend increase (bullish, medium) reinforces income-investor appeal. Strong emerging market volume growth (bullish, medium) supports long-term revenue diversification. No negative catalysts.",
+    risk_signals_summary:
+      "Risk level is LOW with a score of 10. Very low volatility (12%), minimal drawdown (-5.1%), zero negative news. Second-lowest risk asset in coverage after VOO.",
+    confidence: "high",
+    confidence_rationale:
+      "Dividend history is factual. Emerging market volume data is from quarterly earnings. Stable, predictable business model provides high confidence in all data points.",
+  },
+  SOXL: {
+    ticker: "SOXL",
+    business_overview:
+      "Direxion Semiconductor Bull 3X is a leveraged ETF that seeks daily investment results of 300% of the ICE Semiconductor Index. It provides amplified exposure to the semiconductor sector but carries significant leverage decay risk over longer holding periods.",
+    performance_snapshot:
+      "SOXL is up 3.5% today, 8.2% over 5 days, down 12.5% over 1 month, and up 22.8% over 1 year at $28.90. Extreme short-term swings reflect 3x leverage amplification of semiconductor sector moves.",
+    news_events_summary:
+      "Semiconductor cycle expansion (bullish, medium) benefits leveraged exposure. Leverage risk warnings (bearish, medium) highlight structural decay and volatility drag inherent in 3x daily rebalancing.",
+    risk_signals_summary:
+      "Risk level is HIGH with a score of 75. Extremely high volatility (85%), severe drawdown (-52.4%). Risk is structural due to 3x leverage — not event-driven. Suitable only for short-term tactical positions.",
+    confidence: "medium",
+    confidence_rationale:
+      "ETF mechanics are well-understood. Semiconductor cycle positioning is a consensus view. Confidence capped at medium because leveraged ETF behavior is inherently unpredictable over multi-day periods due to compounding effects.",
+  },
+  ARM: {
+    ticker: "ARM",
+    business_overview:
+      "Arm Holdings designs and licenses processor architectures used in virtually all smartphones and an expanding range of IoT, automotive, and data center chips. Revenue comes from upfront licensing fees and per-chip royalties, creating a capital-light, high-margin business model.",
+    performance_snapshot:
+      "ARM is up 2.1% today, 5.3% over 5 days, 8.7% over 1 month, and 85.4% over 1 year at $145.20. Exceptional 1-year performance driven by AI edge computing narrative and v9 architecture royalty uplift.",
+    news_events_summary:
+      "AI edge computing partnerships (bullish, high) and 35% licensing revenue surge (bullish, high) validate the growth thesis. Valuation debate at 80x forward earnings (bearish, medium) creates headline risk but reflects growth premium.",
+    risk_signals_summary:
+      "Risk level is MEDIUM with a score of 42. Elevated volatility (48%) and -25.8% drawdown reflect growth-stock characteristics. 30-day trend improving as licensing revenue reduces uncertainty. Valuation is the primary risk factor.",
+    confidence: "medium",
+    confidence_rationale:
+      "Licensing revenue data is from earnings. Partnership announcements are confirmed. Confidence capped at medium due to upcoming earnings event and high valuation sensitivity to guidance revisions.",
+  },
+  AMZN: {
+    ticker: "AMZN",
+    business_overview:
+      "Amazon.com operates e-commerce, cloud computing (AWS), digital advertising, and entertainment businesses. AWS is the profit engine (~65% of operating income), while retail provides scale and customer acquisition. Advertising is the fastest-growing segment by margin contribution.",
+    performance_snapshot:
+      "AMZN is up 0.65% today, 1.8% over 5 days, 5.2% over 1 month, and 32.5% over 1 year at $192.30. Solid broad-based strength driven by AWS reacceleration and retail margin expansion.",
+    news_events_summary:
+      "AWS growth reaccelerating to 22% on AI workloads (bullish, high) is the key catalyst. Retail margin improvement for third quarter (bullish, medium) validates cost discipline. $15B logistics investment (neutral, medium) strengthens moat but pressures near-term FCF.",
+    risk_signals_summary:
+      "Risk level is LOW with a score of 20. Low volatility (22%), moderate drawdown (-11.3%), zero negative news. Diversified business model provides natural hedging across segments.",
+    confidence: "high",
+    confidence_rationale:
+      "AWS revenue data is from earnings. Retail margin trend is multi-quarter and confirmed. Logistics investment is announced and funded. All data sources are reliable and consistent.",
   },
 };
 
@@ -609,16 +1379,158 @@ export const mockWatchlistItems: WatchlistItem[] = [
     top_news_event_tier: "top",
     last_updated: "2026-03-16T16:00:00Z",
   },
+  {
+    ticker: "GOOG",
+    company_name: "Alphabet Inc.",
+    sector: "Technology",
+    current_price: 178.50,
+    perf_1d: 0.85,
+    perf_5d: 2.1,
+    risk_level: "low",
+    risk_trend: "stable",
+    top_news_title: "Google AI Overviews drive 15% increase in Search engagement",
+    top_news_sentiment: "bullish",
+    top_news_event_tier: "top",
+    last_updated: "2026-03-16T16:00:00Z",
+  },
+  {
+    ticker: "AMD",
+    company_name: "Advanced Micro Devices",
+    sector: "Technology",
+    current_price: 162.80,
+    perf_1d: 1.45,
+    perf_5d: 3.8,
+    risk_level: "medium",
+    risk_trend: "rising",
+    top_news_title: "AMD MI350 AI accelerator benchmarks rival NVIDIA in inference workloads",
+    top_news_sentiment: "bullish",
+    top_news_event_tier: "top",
+    last_updated: "2026-03-16T16:00:00Z",
+  },
+  {
+    ticker: "SMCI",
+    company_name: "Super Micro Computer",
+    sector: "Technology",
+    current_price: 42.15,
+    perf_1d: -4.2,
+    perf_5d: -8.5,
+    risk_level: "high",
+    risk_trend: "rising",
+    top_news_title: "SEC opens formal inquiry into Super Micro financial reporting practices",
+    top_news_sentiment: "bearish",
+    top_news_event_tier: "top",
+    last_updated: "2026-03-16T16:00:00Z",
+  },
+  {
+    ticker: "VOO",
+    company_name: "Vanguard S&P 500 ETF",
+    sector: "Index Fund",
+    current_price: 498.20,
+    perf_1d: 0.15,
+    perf_5d: 0.8,
+    risk_level: "low",
+    risk_trend: "stable",
+    top_news_title: "S&P 500 continues steady climb amid broadening market participation",
+    top_news_sentiment: "bullish",
+    top_news_event_tier: "secondary",
+    last_updated: "2026-03-16T16:00:00Z",
+  },
+  {
+    ticker: "QQQ",
+    company_name: "Invesco QQQ Trust",
+    sector: "Index Fund",
+    current_price: 485.60,
+    perf_1d: 0.42,
+    perf_5d: 1.5,
+    risk_level: "low",
+    risk_trend: "stable",
+    top_news_title: "Tech earnings season expected to drive Nasdaq-100 volatility",
+    top_news_sentiment: "neutral",
+    top_news_event_tier: "secondary",
+    last_updated: "2026-03-16T16:00:00Z",
+  },
+  {
+    ticker: "COST",
+    company_name: "Costco Wholesale",
+    sector: "Consumer Staples",
+    current_price: 912.30,
+    perf_1d: 0.22,
+    perf_5d: 0.5,
+    risk_level: "low",
+    risk_trend: "stable",
+    top_news_title: "Costco membership renewals hit record 93% rate in latest quarter",
+    top_news_sentiment: "bullish",
+    top_news_event_tier: "top",
+    last_updated: "2026-03-16T16:00:00Z",
+  },
+  {
+    ticker: "KO",
+    company_name: "Coca-Cola",
+    sector: "Consumer Staples",
+    current_price: 62.45,
+    perf_1d: -0.18,
+    perf_5d: -0.3,
+    risk_level: "low",
+    risk_trend: "stable",
+    top_news_title: "Coca-Cola raises annual dividend for 64th consecutive year",
+    top_news_sentiment: "bullish",
+    top_news_event_tier: "secondary",
+    last_updated: "2026-03-16T16:00:00Z",
+  },
+  {
+    ticker: "SOXL",
+    company_name: "Direxion Semiconductor Bull 3X",
+    sector: "Leveraged ETF",
+    current_price: 28.90,
+    perf_1d: 3.5,
+    perf_5d: 8.2,
+    risk_level: "high",
+    risk_trend: "rising",
+    top_news_title: "Leveraged ETF risks highlighted as semiconductor volatility persists",
+    top_news_sentiment: "bearish",
+    top_news_event_tier: "secondary",
+    last_updated: "2026-03-16T16:00:00Z",
+  },
+  {
+    ticker: "ARM",
+    company_name: "Arm Holdings",
+    sector: "Technology",
+    current_price: 145.20,
+    perf_1d: 2.1,
+    perf_5d: 5.3,
+    risk_level: "medium",
+    risk_trend: "stable",
+    top_news_title: "Arm expands AI edge computing partnerships with major device makers",
+    top_news_sentiment: "bullish",
+    top_news_event_tier: "top",
+    last_updated: "2026-03-16T16:00:00Z",
+  },
+  {
+    ticker: "AMZN",
+    company_name: "Amazon.com",
+    sector: "Consumer Discretionary",
+    current_price: 192.30,
+    perf_1d: 0.65,
+    perf_5d: 1.8,
+    risk_level: "low",
+    risk_trend: "stable",
+    top_news_title: "AWS revenue growth reaccelerates to 22% YoY on AI workload demand",
+    top_news_sentiment: "bullish",
+    top_news_event_tier: "top",
+    last_updated: "2026-03-16T16:00:00Z",
+  },
 ];
 
 // ── Portfolio ────────────────────────────────────────────────
 
 export const mockPortfolioHoldings: PortfolioHolding[] = [
-  { ticker: "AAPL", weight: 0.25 },
-  { ticker: "NVDA", weight: 0.20 },
-  { ticker: "TSLA", weight: 0.15 },
-  { ticker: "MSFT", weight: 0.25 },
-  { ticker: "META", weight: 0.15 },
+  { ticker: "AAPL", weight: 0.18 },
+  { ticker: "MSFT", weight: 0.18 },
+  { ticker: "NVDA", weight: 0.16 },
+  { ticker: "TSLA", weight: 0.08 },
+  { ticker: "COST", weight: 0.10 },
+  { ticker: "VOO", weight: 0.20 },
+  { ticker: "KO", weight: 0.05 },
 ];
 
 // ── Alert Rules ──────────────────────────────────────────────
@@ -666,6 +1578,22 @@ export const mockAlertRules: AlertRule[] = [
     active: false,
     last_triggered_at: undefined,
   },
+  {
+    id: "alert-006",
+    scope: "stock",
+    target: "SMCI",
+    rule_type: "risk_high",
+    active: true,
+    last_triggered_at: "2026-03-15T16:30:00Z",
+  },
+  {
+    id: "alert-007",
+    scope: "stock",
+    target: "SMCI",
+    rule_type: "high_importance_bearish_news",
+    active: true,
+    last_triggered_at: "2026-03-14T10:30:00Z",
+  },
 ];
 
 // ── Triggered Alerts History ─────────────────────────────────
@@ -695,6 +1623,22 @@ export const mockTriggeredAlerts: TriggeredAlert[] = [
     message: "META: High-importance bearish news detected — EU fines Meta $1.2B over data transfer violations.",
     triggered_at: "2026-03-13T15:30:00Z",
   },
+  {
+    id: "triggered-004",
+    rule_id: "alert-006",
+    target: "SMCI",
+    rule_type: "risk_high",
+    message: "SMCI risk level changed to HIGH (score: 85). Accounting delays and SEC inquiry driving risk surge.",
+    triggered_at: "2026-03-15T16:30:00Z",
+  },
+  {
+    id: "triggered-005",
+    rule_id: "alert-007",
+    target: "SMCI",
+    rule_type: "high_importance_bearish_news",
+    message: "SMCI: High-importance bearish news detected — SEC opens formal inquiry into financial reporting.",
+    triggered_at: "2026-03-14T10:30:00Z",
+  },
 ];
 
 // ── Sparkline mock data (7 data points for mini charts) ──────
@@ -705,6 +1649,16 @@ export const mockSparklines: Record<string, number[]> = {
   TSLA: [58, 62, 65, 68, 72, 75, 78],
   MSFT: [24, 22, 21, 20, 19, 18, 18],
   META: [48, 47, 46, 48, 50, 51, 52],
+  GOOG: [24, 23, 22, 22, 22, 22, 22],
+  AMD: [40, 41, 42, 43, 44, 44, 45],
+  SMCI: [60, 65, 70, 74, 78, 82, 85],
+  VOO: [9, 9, 8, 8, 8, 8, 8],
+  QQQ: [20, 19, 18, 17, 16, 15, 15],
+  COST: [13, 13, 12, 12, 12, 12, 12],
+  KO: [11, 10, 10, 10, 10, 10, 10],
+  SOXL: [68, 70, 72, 73, 74, 74, 75],
+  ARM: [50, 48, 47, 45, 44, 43, 42],
+  AMZN: [21, 21, 20, 20, 20, 20, 20],
 };
 
 // ── Upcoming Events (structured) ─────────────────────────────
@@ -715,6 +1669,16 @@ export const mockUpcomingEvents: Record<string, UpcomingEvent[]> = {
   TSLA: [],
   MSFT: [{ type: "regulatory", date: "2026-03-23", label: "FTC AI partnership review" }],
   META: [{ type: "regulatory", date: "2026-03-18", label: "EU member state response deadline" }],
+  GOOG: [{ type: "regulatory", date: "2026-04-15", label: "DOJ antitrust remedy hearing" }],
+  AMD: [{ type: "earnings", date: "2026-03-25", label: "Q1 FY2026 earnings" }],
+  SMCI: [{ type: "regulatory", date: "2026-03-31", label: "10-K filing deadline extension" }],
+  VOO: [],
+  QQQ: [],
+  COST: [{ type: "earnings", date: "2026-04-10", label: "Q2 FY2026 earnings" }],
+  KO: [],
+  SOXL: [],
+  ARM: [{ type: "earnings", date: "2026-03-26", label: "Q3 FY2026 earnings" }],
+  AMZN: [{ type: "earnings", date: "2026-04-24", label: "Q1 FY2026 earnings" }],
 };
 
 // ── Risk Protocols (legacy mock — replaced by assignProtocol in Phase 1) ──
@@ -779,6 +1743,126 @@ export const mockRiskProtocols: Record<string, RiskProtocol> = {
     suggested_action:
       "Monitor EU fine impact on cash flow and potential appeal timeline. Review whether 7D risk trend continues rising or stabilizes after fine is priced in.",
     next_review: "Next review: Wed 2026-03-18 pre-market",
+  },
+  GOOG: {
+    ticker: "GOOG",
+    protocol: "normal",
+    label: "Normal Monitoring",
+    trigger_condition:
+      "Risk score < 40, risk trend stable, no abnormal moves",
+    why_triggered_now:
+      "Triggered by low score (22), stable trends. Antitrust is long-duration and priced in.",
+    suggested_action:
+      "Continue standard monitoring. Antitrust remedy hearing in April — will shift to event_driven closer to date.",
+    next_review: "Next scheduled review: Monday 2026-03-23 market open",
+  },
+  AMD: {
+    ticker: "AMD",
+    protocol: "event_driven",
+    label: "Event-Driven Watch",
+    trigger_condition:
+      "Upcoming earnings within 7 days OR high-importance event with potential to shift risk profile",
+    why_triggered_now:
+      "Upcoming earnings (Wed 2026-03-25) within the event-watch threshold. China export restrictions add uncertainty to guidance outlook.",
+    suggested_action:
+      "Review position sizing before earnings. Export restriction headline creates above-normal guidance risk. Consider whether current allocation accounts for ±12-15% post-earnings move.",
+    next_review: "Before earnings: Wed 2026-03-25 pre-market",
+  },
+  SMCI: {
+    ticker: "SMCI",
+    protocol: "elevated",
+    label: "Elevated Risk Monitoring",
+    trigger_condition:
+      "Risk score ≥ 70 OR risk trend rising on 7D AND 30D OR abnormal move flag active",
+    why_triggered_now:
+      "Triggered by highest risk score in universe (85), rising trend on both windows, abnormal move flag, and 2 high-importance bearish events (SEC inquiry + filing delay).",
+    suggested_action:
+      "Immediate position review recommended. Governance risk is existential — SEC inquiry could lead to delisting if financial restatement is required. Assess whether holding is appropriate given risk tolerance.",
+    next_review: "Next review: Daily until SEC inquiry resolution",
+  },
+  VOO: {
+    ticker: "VOO",
+    protocol: "normal",
+    label: "Normal Monitoring",
+    trigger_condition:
+      "Risk score < 40, risk trend stable, no abnormal moves",
+    why_triggered_now:
+      "Triggered by lowest risk score in universe (8), stable trends. Broad index diversification.",
+    suggested_action:
+      "No action required. Core portfolio holding with lowest risk profile.",
+    next_review: "Next scheduled review: Monday 2026-03-23 market open",
+  },
+  QQQ: {
+    ticker: "QQQ",
+    protocol: "normal",
+    label: "Normal Monitoring",
+    trigger_condition:
+      "Risk score < 40, risk trend stable, no abnormal moves",
+    why_triggered_now:
+      "Triggered by low score (15), stable trends. Tech concentration is structural, not event-driven.",
+    suggested_action:
+      "Continue standard monitoring. Tech earnings season may temporarily increase volatility.",
+    next_review: "Next scheduled review: Monday 2026-03-23 market open",
+  },
+  COST: {
+    ticker: "COST",
+    protocol: "normal",
+    label: "Normal Monitoring",
+    trigger_condition:
+      "Risk score < 40, risk trend stable, no abnormal moves, no high-importance bearish events",
+    why_triggered_now:
+      "Triggered by low score (12), stable trends, zero negative news. Defensive quality profile.",
+    suggested_action:
+      "No action required. Continue standard monitoring cadence.",
+    next_review: "Next scheduled review: Monday 2026-03-23 market open",
+  },
+  KO: {
+    ticker: "KO",
+    protocol: "normal",
+    label: "Normal Monitoring",
+    trigger_condition:
+      "Risk score < 40, risk trend stable, no abnormal moves, no high-importance bearish events",
+    why_triggered_now:
+      "Triggered by low score (10), stable trends, zero negative news. Dividend aristocrat stability.",
+    suggested_action:
+      "No action required. Income-focused holding with minimal risk.",
+    next_review: "Next scheduled review: Monday 2026-03-23 market open",
+  },
+  SOXL: {
+    ticker: "SOXL",
+    protocol: "elevated",
+    label: "Elevated Risk Monitoring",
+    trigger_condition:
+      "Risk score ≥ 70 OR risk trend rising on 7D OR structural leverage risk",
+    why_triggered_now:
+      "Triggered by high score (75), rising 7D trend, and structural 3x leverage risk. Volatility is inherent to the product.",
+    suggested_action:
+      "Review holding period — leveraged ETFs are designed for single-day exposure. Multi-day holding creates compounding decay. Ensure position size is appropriate for speculative allocation.",
+    next_review: "Next review: Daily given leverage risk",
+  },
+  ARM: {
+    ticker: "ARM",
+    protocol: "event_driven",
+    label: "Event-Driven Watch",
+    trigger_condition:
+      "Upcoming earnings within 7 days OR high-importance event with potential to shift risk profile",
+    why_triggered_now:
+      "Upcoming earnings (Thu 2026-03-26) within event-watch threshold. At 80x forward earnings, guidance sensitivity is extreme.",
+    suggested_action:
+      "Review position sizing before earnings. Valuation premium means any guidance miss could trigger 15-20% drawdown. v9 licensing growth rate will be the key metric.",
+    next_review: "Before earnings: Thu 2026-03-26 pre-market",
+  },
+  AMZN: {
+    ticker: "AMZN",
+    protocol: "normal",
+    label: "Normal Monitoring",
+    trigger_condition:
+      "Risk score < 40, risk trend stable, no abnormal moves, no high-importance bearish events",
+    why_triggered_now:
+      "Triggered by low score (20), stable trends, zero negative news. Diversified business model provides stability.",
+    suggested_action:
+      "Continue standard monitoring. Earnings in April — will shift to event_driven closer to date.",
+    next_review: "Next scheduled review: Monday 2026-03-23 market open",
   },
 };
 
@@ -967,6 +2051,118 @@ export const mockWhatChanged7d: Record<string, WhatChanged7d> = {
     summary:
       "Risk score +8 to 52. EU fine offset by strong product signals (Reality Labs, Reels).",
   },
+  SMCI: {
+    ticker: "SMCI",
+    changes: [
+      {
+        type: "news_event",
+        description:
+          "10-K filing delayed again — high-importance bearish, raises Nasdaq delisting risk",
+        date: "2026-03-15",
+        impact: "negative",
+      },
+      {
+        type: "regulatory",
+        description:
+          "SEC opened formal inquiry into financial reporting — high-importance bearish, elevates legal risk beyond informal review",
+        date: "2026-03-14",
+        impact: "negative",
+      },
+      {
+        type: "price_move",
+        description:
+          "5D price decline of -8.5%, 1D drop of -4.2% — abnormal move flag triggered. Stock down 55.8% over 1Y.",
+        date: "2026-03-16",
+        impact: "negative",
+      },
+      {
+        type: "volatility",
+        description:
+          "Short-term vol shift surged to +18%, highest in coverage universe. 1Y volatility at 72%.",
+        date: "2026-03-16",
+        impact: "negative",
+      },
+      {
+        type: "risk_score",
+        description:
+          "Risk score surged from 72 to 85 (+13 points in 7 days). Highest score in coverage universe.",
+        date: "2026-03-16",
+        impact: "negative",
+      },
+    ],
+    summary:
+      "Risk score +13 to 85. SEC inquiry + filing delay create governance crisis. Abnormal move active, vol shift at +18%. Highest risk in universe.",
+  },
+  AMD: {
+    ticker: "AMD",
+    changes: [
+      {
+        type: "news_event",
+        description:
+          "MI350 AI accelerator benchmarks rival NVIDIA in inference — high-importance bullish competitive signal",
+        date: "2026-03-15",
+        impact: "positive",
+      },
+      {
+        type: "news_event",
+        description:
+          "$2B cloud data center contract win — high-importance bullish demand validation",
+        date: "2026-03-14",
+        impact: "positive",
+      },
+      {
+        type: "regulatory",
+        description:
+          "New US export restrictions may limit China chip sales — medium-importance bearish geopolitical risk",
+        date: "2026-03-13",
+        impact: "negative",
+      },
+      {
+        type: "risk_score",
+        description:
+          "Risk score rose from 40 to 45 (+5 points in 7 days) on export restriction headline",
+        date: "2026-03-16",
+        impact: "negative",
+      },
+    ],
+    summary:
+      "Mixed week. Strong product wins offset by China export risk. Risk score +5 to 45. Earnings on Mar 25 add event risk.",
+  },
+  ARM: {
+    ticker: "ARM",
+    changes: [
+      {
+        type: "news_event",
+        description:
+          "AI edge computing partnerships expanded with major device makers — high-importance bullish",
+        date: "2026-03-15",
+        impact: "positive",
+      },
+      {
+        type: "news_event",
+        description:
+          "Licensing revenue surged 35% on v9 architecture adoption — high-importance bullish revenue acceleration",
+        date: "2026-03-14",
+        impact: "positive",
+      },
+      {
+        type: "analyst",
+        description:
+          "Valuation debate at 80x forward earnings — medium-importance bearish, creates headline risk",
+        date: "2026-03-13",
+        impact: "negative",
+      },
+      {
+        type: "risk_score",
+        description:
+          "Risk score stable at 42. 30D trend improved from 50 to 42 as licensing growth reduced uncertainty.",
+        date: "2026-03-16",
+        impact: "positive",
+      },
+    ],
+    summary:
+      "Positive week. Strong licensing and partnership momentum. 30D risk improving. Earnings Thu Mar 26 is the key upcoming event.",
+  },
 };
 
 // ── Time-Sensitive Signals ──────────────────────────────────
@@ -1079,6 +2275,56 @@ export const mockTimeSensitiveSignals: Record<string, TimeSensitiveSignal[]> = {
       deadline: "2026-03-20T20:00:00Z",
       why_now:
         "1 high-importance bearish event (EU fine) with unresolved appeal status. Risk score at 52 and trending up.",
+    },
+  ],
+  SMCI: [
+    {
+      ticker: "SMCI",
+      signal_type: "overnight_gap",
+      label: "Overnight Governance Risk",
+      description:
+        "SMCI has abnormal move flag active with +18% vol shift. SEC inquiry developments or accounting restatement news could break outside trading hours.",
+      urgency: "high",
+      deadline: "2026-03-18T13:30:00Z",
+      why_now:
+        "Abnormal move flag active. Risk score 85 (highest in universe). SEC inquiry is active and could produce overnight headlines. Filing deadline extension on Mar 31.",
+    },
+    {
+      ticker: "SMCI",
+      signal_type: "before_close",
+      label: "Pre-Close Position Review",
+      description:
+        "Review SMCI exposure before close. Stock down 4.2% today, 8.5% over 5 days. Governance risk is unresolved.",
+      urgency: "high",
+      deadline: "2026-03-17T19:45:00Z",
+      why_now:
+        "Highest risk score in universe (85). SEC inquiry active. Holding overnight carries above-normal gap risk.",
+    },
+  ],
+  AMD: [
+    {
+      ticker: "AMD",
+      signal_type: "before_earnings",
+      label: "Earnings Wed Mar 25",
+      description:
+        "AMD Q1 FY2026 earnings report on Wed 2026-03-25. China export restrictions add above-normal guidance uncertainty. Historical post-earnings move: ±8-10%.",
+      urgency: "high",
+      deadline: "2026-03-25T20:00:00Z",
+      why_now:
+        "Earnings in 7 trading days. Export restriction headline creates additional guidance risk beyond normal. Review sizing relative to event exposure.",
+    },
+  ],
+  ARM: [
+    {
+      ticker: "ARM",
+      signal_type: "before_earnings",
+      label: "Earnings Thu Mar 26",
+      description:
+        "ARM Q3 FY2026 earnings on Thu 2026-03-26. At 80x forward earnings, guidance sensitivity is extreme. v9 licensing growth rate is the key metric.",
+      urgency: "high",
+      deadline: "2026-03-26T20:00:00Z",
+      why_now:
+        "Earnings in 8 trading days. Premium valuation means any guidance miss could trigger 15-20% drawdown. Review position sizing.",
     },
   ],
 };
@@ -1244,6 +2490,106 @@ export const mockPrioritizedNews: Record<string, PrioritizedNewsItem[]> = {
       event_tier: "background",
       why_it_matters:
         "Threads DAU milestone shows platform viability but monetization is nascent. Twitter/X competitive positioning is the narrative, not revenue contribution.",
+    },
+  ],
+  GOOG: [
+    {
+      ...mockNews.GOOG[0],
+      event_tier: "top",
+      why_it_matters:
+        "AI Search engagement increase directly validates Alphabet's core revenue engine. 15% engagement lift could translate to meaningful ad revenue uplift in coming quarters as advertisers respond to higher user interaction rates.",
+    },
+    {
+      ...mockNews.GOOG[1],
+      event_tier: "top",
+      why_it_matters:
+        "DOJ antitrust remedy phase is the highest-stakes regulatory event for GOOG. Structural remedies (browser choice screen, default search unbundling) could impact $100B+ in annual Search revenue. Timeline extends into 2027.",
+    },
+    {
+      ...mockNews.GOOG[2],
+      event_tier: "secondary",
+      why_it_matters:
+        "Cloud revenue acceleration to $12B run rate narrows the gap with AWS ($25B) and Azure ($18B). Validates Alphabet's multi-cloud AI strategy and reduces Search dependency.",
+    },
+  ],
+  AMD: [
+    {
+      ...mockNews.AMD[0],
+      event_tier: "top",
+      why_it_matters:
+        "MI350 benchmark parity with NVIDIA in inference is the most important competitive data point for AMD's AI chip strategy. If validated in production, it could break NVIDIA's near-monopoly in data center AI.",
+    },
+    {
+      ...mockNews.AMD[1],
+      event_tier: "top",
+      why_it_matters:
+        "$2B contract win is the largest single data center deal in AMD history. It validates enterprise willingness to adopt AMD for mission-critical AI workloads, not just cost-sensitive deployments.",
+    },
+    {
+      ...mockNews.AMD[2],
+      event_tier: "secondary",
+      why_it_matters:
+        "China export restrictions could reduce AMD's addressable market by 10-15%. However, AMD has been diversifying toward non-China customers. Impact depends on final regulation text.",
+    },
+  ],
+  SMCI: [
+    {
+      ...mockNews.SMCI[1],
+      event_tier: "top",
+      why_it_matters:
+        "SEC formal inquiry is the most consequential event for SMCI. If accounting irregularities are confirmed, potential outcomes include financial restatement, Nasdaq delisting, or executive liability. This is an existential-level risk.",
+    },
+    {
+      ...mockNews.SMCI[0],
+      event_tier: "top",
+      why_it_matters:
+        "Repeated 10-K filing delay compounds governance concerns. Nasdaq has compliance deadlines — continued delays risk automatic delisting proceedings regardless of SEC inquiry outcome.",
+    },
+    {
+      ...mockNews.SMCI[2],
+      event_tier: "secondary",
+      why_it_matters:
+        "80% YoY server shipment growth shows underlying demand is strong. However, if financial statements require restatement, reported revenue and margins may be unreliable. Fundamentals are overshadowed by governance risk.",
+    },
+  ],
+  ARM: [
+    {
+      ...mockNews.ARM[0],
+      event_tier: "top",
+      why_it_matters:
+        "Edge AI partnerships expand Arm's total addressable market from $20B (mobile) to $80B+ (mobile + IoT + automotive + data center). This is the key growth narrative for the next 3-5 years.",
+    },
+    {
+      ...mockNews.ARM[1],
+      event_tier: "top",
+      why_it_matters:
+        "35% licensing revenue growth driven by v9 architecture is the single most important fundamental metric. Higher royalty rates per chip directly flow to bottom line given Arm's capital-light model.",
+    },
+    {
+      ...mockNews.ARM[2],
+      event_tier: "secondary",
+      why_it_matters:
+        "At 80x forward earnings, valuation is the primary risk. Any guidance miss at upcoming earnings could trigger a 15-20% correction. Growth must continue at 30%+ to justify premium.",
+    },
+  ],
+  AMZN: [
+    {
+      ...mockNews.AMZN[0],
+      event_tier: "top",
+      why_it_matters:
+        "AWS reacceleration to 22% growth on AI workloads is the most important metric for AMZN valuation. AWS generates ~65% of operating income. AI-driven growth validates the $100B+ capex investments.",
+    },
+    {
+      ...mockNews.AMZN[1],
+      event_tier: "secondary",
+      why_it_matters:
+        "Third consecutive quarter of retail margin improvement signals sustainable cost discipline, not one-time savings. Operating margin expansion from 2% to 5% in retail is worth ~$15B annually.",
+    },
+    {
+      ...mockNews.AMZN[2],
+      event_tier: "secondary",
+      why_it_matters:
+        "$15B logistics investment strengthens same-day delivery moat but pressures near-term FCF. Market will watch for payback period data in earnings calls.",
     },
   ],
 };

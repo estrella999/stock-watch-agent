@@ -1,19 +1,13 @@
+"use client";
+
 import type { WhatChanged7d, ChangeImpact, ChangeType } from "@/types";
 import SectionCard from "@/components/cards/SectionCard";
+import { useLocale } from "@/i18n/context";
 
 const impactConfig: Record<ChangeImpact, { icon: string; color: string }> = {
   positive: { icon: "+", color: "text-risk-low bg-risk-low/10 border-risk-low/25" },
   negative: { icon: "-", color: "text-risk-high bg-risk-high/10 border-risk-high/25" },
-  neutral: { icon: "~", color: "text-slate-400 bg-slate-500/10 border-slate-500/25" },
-};
-
-const typeLabels: Record<ChangeType, string> = {
-  risk_score: "Risk Score",
-  news_event: "News Event",
-  price_move: "Price Move",
-  volatility: "Volatility",
-  regulatory: "Regulatory",
-  analyst: "Analyst",
+  neutral: { icon: "~", color: "text-[var(--color-text-muted)] bg-[var(--color-neutral)]/10 border-[var(--color-neutral)]/25" },
 };
 
 interface WhatChangedCardProps {
@@ -21,14 +15,24 @@ interface WhatChangedCardProps {
 }
 
 export default function WhatChangedCard({ data }: WhatChangedCardProps) {
+  const { t } = useLocale();
+
+  const typeLabels: Record<ChangeType, string> = {
+    risk_score: t.whatChanged.riskScore,
+    news_event: t.whatChanged.newsEvent,
+    price_move: t.whatChanged.priceMove,
+    volatility: t.whatChanged.volatility,
+    regulatory: t.whatChanged.regulatory,
+    analyst: t.whatChanged.analyst,
+  };
   if (data.changes.length === 0) {
     return (
-      <SectionCard title="What Changed in the Last 7 Days">
-        <p className="text-xs text-slate-500 mb-4">
-          Structured change log — data-sourced facts only, no interpretation or recommendations.
+      <SectionCard title={t.whatChanged.title}>
+        <p className="text-xs text-[var(--color-text-muted)] mb-4">
+          {t.whatChanged.helperText}
         </p>
-        <p className="text-sm text-slate-500">
-          No significant changes recorded in the last 7 days.
+        <p className="text-sm text-[var(--color-text-muted)]">
+          {t.whatChanged.noChanges}
         </p>
       </SectionCard>
     );
@@ -36,16 +40,16 @@ export default function WhatChangedCard({ data }: WhatChangedCardProps) {
 
   return (
     <SectionCard
-      title="What Changed in the Last 7 Days"
+      title={t.whatChanged.title}
       action={
-        <span className="text-xs text-slate-500">
-          {data.changes.length} change{data.changes.length !== 1 ? "s" : ""}
+        <span className="text-xs text-[var(--color-text-muted)]">
+          {data.changes.length} {t.whatChanged.changes}
         </span>
       }
     >
       {/* Helper line */}
-      <p className="text-xs text-slate-500 mb-4">
-        Structured change log — data-sourced facts only, no interpretation or recommendations.
+      <p className="text-xs text-[var(--color-text-muted)] mb-4">
+        {t.whatChanged.helperText}
       </p>
 
       {/* Change items */}
@@ -55,7 +59,7 @@ export default function WhatChangedCard({ data }: WhatChangedCardProps) {
           return (
             <li
               key={i}
-              className="flex items-start gap-3 rounded-lg px-3 py-2.5 bg-surface-overlay/50 border border-surface-border"
+              className="flex items-start gap-3 rounded-lg px-3 py-2.5 bg-[var(--color-surface-overlay)] border border-[var(--color-border)]"
             >
               {/* Impact indicator */}
               <span
@@ -67,15 +71,15 @@ export default function WhatChangedCard({ data }: WhatChangedCardProps) {
               <div className="flex-1 min-w-0">
                 {/* Type + date row */}
                 <div className="flex items-center gap-2 mb-0.5">
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
                     {typeLabels[change.type]}
                   </span>
-                  <span className="text-[10px] text-slate-600">
+                  <span className="text-[10px] text-[var(--color-text-muted)]/60">
                     {change.date}
                   </span>
                 </div>
                 {/* Description */}
-                <p className="text-sm text-slate-300 leading-relaxed">
+                <p className="text-sm text-[var(--color-text)] leading-relaxed">
                   {change.description}
                 </p>
               </div>
@@ -85,11 +89,11 @@ export default function WhatChangedCard({ data }: WhatChangedCardProps) {
       </ul>
 
       {/* 7D summary — factual only */}
-      <div className="rounded-lg px-3 py-2.5 bg-surface-overlay/50 border border-surface-border">
-        <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 block mb-1">
-          7-Day Summary
+      <div className="rounded-lg px-3 py-2.5 bg-[var(--color-surface-overlay)] border border-[var(--color-border)]">
+        <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)] block mb-1">
+          {t.whatChanged.summary7d}
         </span>
-        <p className="text-sm text-slate-400 leading-relaxed">
+        <p className="text-sm text-[var(--color-text-muted)] leading-relaxed">
           {data.summary}
         </p>
       </div>

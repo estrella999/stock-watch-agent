@@ -25,6 +25,9 @@ export interface StockQuote {
   perf_1m: number;
   perf_1y: number;
   updated_at: string;
+  market_cap?: number;   // in billions
+  pe_ratio?: number;     // trailing P/E
+  eps?: number;          // trailing EPS
 }
 
 export interface NewsItem {

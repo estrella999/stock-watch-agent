@@ -8,19 +8,21 @@ import type { CompareStock } from "@/components/compare/CompareTable";
 import TickerChip from "@/components/shared/TickerChip";
 import SearchInput from "@/components/shared/SearchInput";
 import { getComputedRiskProfile, getQuote, getNews, getSupportedTickers } from "@/services/overviewService";
+import { useLocale } from "@/i18n/context";
 
 const AVAILABLE = getSupportedTickers();
 const MAX_COMPARE = 5;
 
 export default function ComparePage() {
   return (
-    <Suspense fallback={<div className="text-slate-500 text-sm py-20 text-center">Loading...</div>}>
+    <Suspense fallback={<div className="text-[var(--color-text-muted)] text-sm py-20 text-center" />}>
       <ComparePageInner />
     </Suspense>
   );
 }
 
 function ComparePageInner() {
+  const { t } = useLocale();
   const searchParams = useSearchParams();
   const router = useRouter();
   const initialTicker = searchParams.get("add")?.toUpperCase() ?? "";
@@ -31,13 +33,13 @@ function ComparePageInner() {
 
   const addTicker = useCallback(
     (ticker: string) => {
-      const t = ticker.toUpperCase();
+      const tk = ticker.toUpperCase();
       if (
         selectedTickers.length < MAX_COMPARE &&
-        !selectedTickers.includes(t) &&
-        AVAILABLE.includes(t)
+        !selectedTickers.includes(tk) &&
+        AVAILABLE.includes(tk)
       ) {
-        setSelectedTickers([...selectedTickers, t]);
+        setSelectedTickers([...selectedTickers, tk]);
       }
     },
     [selectedTickers]
@@ -45,7 +47,7 @@ function ComparePageInner() {
 
   const removeTicker = useCallback(
     (ticker: string) => {
-      setSelectedTickers(selectedTickers.filter((t) => t !== ticker));
+      setSelectedTickers(selectedTickers.filter((tk) => tk !== ticker));
     },
     [selectedTickers]
   );
@@ -66,15 +68,15 @@ function ComparePageInner() {
     .filter((d): d is CompareStock => d !== null);
 
   const availableToAdd = AVAILABLE.filter(
-    (t) => !selectedTickers.includes(t)
+    (tk) => !selectedTickers.includes(tk)
   );
 
   return (
     <div className="max-w-6xl mx-auto">
       <div className="mb-6">
-        <h1 className="text-xl font-bold text-white">Compare Stocks</h1>
-        <p className="text-xs text-slate-500 mt-0.5">
-          Select 2–5 stocks for side-by-side comparison
+        <h1 className="text-xl font-bold text-[var(--color-text)]">{t.comparePage.title}</h1>
+        <p className="text-xs text-[var(--color-text-muted)] mt-0.5">
+          {t.comparePage.subtitle}
         </p>
       </div>
 
@@ -83,7 +85,7 @@ function ComparePageInner() {
         <div className="mb-4 max-w-md">
           <SearchInput
             onSubmit={addTicker}
-            placeholder="Add a stock to compare..."
+            placeholder={t.comparePage.addPlaceholder}
           />
         </div>
       )}
@@ -92,7 +94,7 @@ function ComparePageInner() {
       {availableToAdd.length > 0 && (
         <div className="mb-6">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-xs text-slate-500">Quick add:</span>
+            <span className="text-xs text-[var(--color-text-muted)]">{t.comparePage.quickAdd}</span>
             {availableToAdd.map((ticker) => (
               <TickerChip
                 key={ticker}
@@ -105,24 +107,24 @@ function ComparePageInner() {
       )}
 
       {selectedTickers.length >= MAX_COMPARE && (
-        <p className="text-xs text-slate-500 mb-4">
-          Maximum {MAX_COMPARE} stocks reached
+        <p className="text-xs text-[var(--color-text-muted)] mb-4">
+          {t.comparePage.maxReached}
         </p>
       )}
 
       {/* Selected tickers bar */}
       {selectedTickers.length > 0 && (
         <div className="flex items-center gap-2 mb-4 flex-wrap">
-          <span className="text-xs text-slate-500">Comparing:</span>
+          <span className="text-xs text-[var(--color-text-muted)]">{t.comparePage.comparing}</span>
           {selectedTickers.map((ticker) => (
             <span
               key={ticker}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-accent/15 text-accent-hover text-xs"
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[var(--color-primary)]/15 text-[var(--color-primary)] text-xs"
             >
               {ticker}
               <button
                 onClick={() => removeTicker(ticker)}
-                className="hover:text-white ml-0.5"
+                className="hover:text-[var(--color-text)] ml-0.5"
               >
                 &times;
               </button>
@@ -131,7 +133,7 @@ function ComparePageInner() {
         </div>
       )}
 
-      <SectionCard title="Comparison">
+      <SectionCard title={t.comparePage.comparison}>
         <CompareTable stocks={compareData} onRemove={removeTicker} />
       </SectionCard>
     </div>

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import type { AlertRuleType } from "@/types";
+import { useLocale } from "@/i18n/context";
 
 interface SetAlertDrawerProps {
   ticker: string;
@@ -9,17 +10,26 @@ interface SetAlertDrawerProps {
   onClose: () => void;
 }
 
-const RULE_TYPE_OPTIONS: { value: AlertRuleType; label: string; hasThreshold: boolean }[] = [
-  { value: "risk_high", label: "Risk level becomes High", hasThreshold: false },
-  { value: "risk_rising", label: "Risk trend is Rising", hasThreshold: false },
-  { value: "daily_drop", label: "Daily drop exceeds %", hasThreshold: true },
-  { value: "bearish_news_count", label: "Bearish news count exceeds", hasThreshold: true },
-  { value: "high_importance_bearish_news", label: "High-importance bearish news exists", hasThreshold: false },
-];
+const RULE_TYPE_HAS_THRESHOLD: Record<AlertRuleType, boolean> = {
+  risk_high: false,
+  risk_rising: false,
+  daily_drop: true,
+  bearish_news_count: true,
+  high_importance_bearish_news: false,
+};
 
 const ALERTS_KEY = "swa-alert-rules";
 
 export default function SetAlertDrawer({ ticker, open, onClose }: SetAlertDrawerProps) {
+  const { t } = useLocale();
+
+  const RULE_TYPE_OPTIONS: { value: AlertRuleType; label: string; hasThreshold: boolean }[] = [
+    { value: "risk_high", label: t.alertDrawer.riskHigh, hasThreshold: false },
+    { value: "risk_rising", label: t.alertDrawer.riskRising, hasThreshold: false },
+    { value: "daily_drop", label: t.alertDrawer.dailyDrop, hasThreshold: true },
+    { value: "bearish_news_count", label: t.alertDrawer.bearishCount, hasThreshold: true },
+    { value: "high_importance_bearish_news", label: t.alertDrawer.highImportanceBearish, hasThreshold: false },
+  ];
   const [ruleType, setRuleType] = useState<AlertRuleType>("risk_high");
   const [threshold, setThreshold] = useState("");
   const [saved, setSaved] = useState(false);
@@ -67,15 +77,15 @@ export default function SetAlertDrawer({ ticker, open, onClose }: SetAlertDrawer
       onClick={(e) => { if (e.target === backdropRef.current) onClose(); }}
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm animate-fade-in"
     >
-      <div className="w-full sm:max-w-md bg-surface-raised border border-surface-border rounded-t-2xl sm:rounded-2xl p-5 shadow-2xl animate-slide-up">
+      <div className="w-full sm:max-w-md bg-[var(--color-surface)] border border-[var(--color-border)] rounded-t-2xl sm:rounded-2xl p-5 shadow-2xl animate-slide-up">
         {/* Header */}
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-sm font-semibold text-white">
-            Set Alert — {ticker}
+          <h3 className="text-sm font-semibold text-[var(--color-text)]">
+            {t.alertDrawer.setAlert} {ticker}
           </h3>
           <button
             onClick={onClose}
-            className="text-slate-500 hover:text-slate-300 text-lg leading-none transition-colors"
+            className="text-[var(--color-text-muted)] hover:text-[var(--color-text)] text-lg leading-none transition-colors"
           >
             &times;
           </button>
@@ -84,17 +94,17 @@ export default function SetAlertDrawer({ ticker, open, onClose }: SetAlertDrawer
         {saved ? (
           <div className="flex flex-col items-center gap-2 py-6">
             <span className="text-risk-low text-2xl">&#10003;</span>
-            <p className="text-sm text-slate-300">Alert saved</p>
+            <p className="text-sm text-[var(--color-text)]">{t.alertDrawer.alertSaved}</p>
           </div>
         ) : (
           <>
             {/* Condition */}
             <div className="flex flex-col gap-1 mb-3">
-              <label className="text-xs text-slate-500 uppercase">Condition</label>
+              <label className="text-xs text-[var(--color-text-muted)] uppercase">{t.alertDrawer.condition}</label>
               <select
                 value={ruleType}
                 onChange={(e) => setRuleType(e.target.value as AlertRuleType)}
-                className="px-3 py-2 rounded-lg bg-surface border border-surface-border text-sm text-slate-200 focus:outline-none focus:border-accent"
+                className="px-3 py-2 rounded-lg bg-surface border border-[var(--color-border)] text-sm text-[var(--color-text)] focus:outline-none focus:border-[var(--color-primary)]"
               >
                 {RULE_TYPE_OPTIONS.map((o) => (
                   <option key={o.value} value={o.value}>{o.label}</option>
@@ -104,15 +114,15 @@ export default function SetAlertDrawer({ ticker, open, onClose }: SetAlertDrawer
 
             {/* Threshold */}
             <div className="flex flex-col gap-1 mb-4">
-              <label className="text-xs text-slate-500 uppercase">Threshold</label>
+              <label className="text-xs text-[var(--color-text-muted)] uppercase">{t.alertDrawer.threshold}</label>
               <input
                 type="number"
                 step="any"
                 value={threshold}
                 onChange={(e) => setThreshold(e.target.value)}
                 disabled={!selectedRule.hasThreshold}
-                placeholder={selectedRule.hasThreshold ? "e.g. 3" : "N/A"}
-                className="px-3 py-2 rounded-lg bg-surface border border-surface-border text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:border-accent disabled:opacity-50"
+                placeholder={selectedRule.hasThreshold ? "e.g. 3" : t.alertDrawer.na}
+                className="px-3 py-2 rounded-lg bg-surface border border-[var(--color-border)] text-sm text-[var(--color-text)] placeholder-[var(--color-text-muted)] focus:outline-none focus:border-[var(--color-primary)] disabled:opacity-50"
               />
             </div>
 
@@ -120,23 +130,23 @@ export default function SetAlertDrawer({ ticker, open, onClose }: SetAlertDrawer
             <div className="flex items-center gap-2">
               <button
                 onClick={handleSave}
-                className="flex-1 px-4 py-2.5 rounded-lg bg-accent hover:bg-accent-hover text-white text-sm font-medium transition-colors"
+                className="flex-1 px-4 py-2.5 rounded-lg bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-sm font-medium transition-colors"
               >
-                Save Alert
+                {t.alertDrawer.saveAlert}
               </button>
               <button
                 onClick={onClose}
-                className="px-4 py-2.5 rounded-lg border border-surface-border text-sm text-slate-400 hover:text-slate-200 transition-colors"
+                className="px-4 py-2.5 rounded-lg border border-[var(--color-border)] text-sm text-[var(--color-text-muted)] hover:text-[var(--color-text)] transition-colors"
               >
-                Cancel
+                {t.common.cancel}
               </button>
             </div>
 
             {/* Link to advanced settings */}
-            <p className="text-[10px] text-slate-600 mt-3 text-center">
-              Need more options?{" "}
-              <a href={`/settings/alerts?ticker=${ticker}`} className="text-accent hover:text-accent-hover transition-colors">
-                Open Advanced Settings
+            <p className="text-[10px] text-[var(--color-text-muted)]/60 mt-3 text-center">
+              {t.alertDrawer.needMoreOptions}{" "}
+              <a href={`/settings/alerts?ticker=${ticker}`} className="text-[var(--color-primary)] hover:text-[var(--color-primary)] transition-colors">
+                {t.alertDrawer.openAdvanced}
               </a>
             </p>
           </>

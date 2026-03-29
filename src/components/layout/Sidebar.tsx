@@ -2,14 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-
-const navItems = [
-  { href: "/", label: "Home", icon: "H" },
-  { href: "/watchlist", label: "Watchlist", icon: "W" },
-  { href: "/compare", label: "Compare", icon: "C" },
-  { href: "/portfolio", label: "Portfolio", icon: "P" },
-  { href: "/settings", label: "Settings", icon: "S" },
-];
+import { useLocale } from "@/i18n/context";
 
 interface SidebarProps {
   open?: boolean;
@@ -18,6 +11,17 @@ interface SidebarProps {
 
 export default function Sidebar({ open, onClose }: SidebarProps) {
   const pathname = usePathname();
+  const { t } = useLocale();
+
+  const navItems = [
+    { href: "/", label: t.nav.home, icon: "H" },
+    { href: "/missions", label: t.nav.missions, icon: "M" },
+    { href: "/inbox", label: t.nav.inbox, icon: "I" },
+    { href: "/watchlist", label: t.nav.watchlist, icon: "W" },
+    { href: "/compare", label: t.nav.compare, icon: "C" },
+    { href: "/portfolio", label: t.nav.portfolio, icon: "P" },
+    { href: "/settings", label: t.nav.settings, icon: "S" },
+  ];
 
   return (
     <>
@@ -31,16 +35,16 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
 
       {/* Sidebar */}
       <aside
-        className={`fixed z-50 top-0 left-0 h-full w-52 bg-surface-raised border-r border-surface-border py-4 transition-transform duration-200 lg:static lg:translate-x-0 lg:z-auto ${
+        className={`fixed z-50 top-0 left-0 h-full w-52 bg-[var(--color-surface)] border-r border-[var(--color-border)] py-4 transition-transform duration-200 lg:static lg:translate-x-0 lg:z-auto ${
           open ? "translate-x-0" : "-translate-x-full"
         }`}
       >
         {/* Mobile close button */}
         <div className="flex items-center justify-between px-4 mb-4 lg:hidden">
-          <span className="text-sm font-semibold text-white">Menu</span>
+          <span className="text-sm font-semibold text-[var(--color-text)]">{t.nav.menu}</span>
           <button
             onClick={onClose}
-            className="w-8 h-8 flex items-center justify-center rounded-md text-slate-400 hover:text-white hover:bg-surface-overlay transition-colors"
+            className="w-8 h-8 flex items-center justify-center rounded-md text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-overlay)] transition-colors"
           >
             ✕
           </button>
@@ -60,15 +64,15 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
                 onClick={onClose}
                 className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${
                   isActive
-                    ? "bg-accent/15 text-accent-hover font-medium"
-                    : "text-slate-400 hover:text-slate-200 hover:bg-surface-overlay"
+                    ? "bg-[var(--color-primary)]/15 text-[var(--color-primary)] font-medium"
+                    : "text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-overlay)]"
                 }`}
               >
                 <span
                   className={`flex items-center justify-center w-7 h-7 rounded-md text-xs font-bold ${
                     isActive
-                      ? "bg-accent text-white"
-                      : "bg-surface-overlay text-slate-400"
+                      ? "bg-[var(--color-primary)] text-white"
+                      : "bg-[var(--color-surface-overlay)] text-[var(--color-text-muted)]"
                   }`}
                 >
                   {icon}

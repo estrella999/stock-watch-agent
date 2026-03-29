@@ -7,22 +7,9 @@ import SectionCard from "@/components/cards/SectionCard";
 import RiskBadge from "@/components/badges/RiskBadge";
 import TrendBadge from "@/components/badges/TrendBadge";
 import InfoTooltip from "@/components/shared/InfoTooltip";
-
-const reasonLabels: Record<StressReason, string> = {
-  risk_rising: "Risk Rising",
-  abnormal_move: "Abnormal Move",
-  high_bearish_event: "Bearish Event",
-  weekend_exposure: "Weekend Exposure",
-  event_exposure: "Event Exposure",
-};
-
-const reasonTooltips: Record<StressReason, string> = {
-  risk_rising: "The stock\u2019s risk signals have become stronger over the last 7 days.",
-  abnormal_move: "The stock price moved much more than it usually does in a short period.",
-  high_bearish_event: "A recent event that may increase risk or put pressure on the stock price.",
-  weekend_exposure: "This position carries risk over the weekend when markets are closed and you cannot react to news.",
-  event_exposure: "An upcoming scheduled event (earnings, FDA decision, etc.) that could cause a significant price move.",
-};
+import { useLocale } from "@/i18n/context";
+import { tSector, tRiskLevel } from "@/i18n/helpers";
+import { translateWhyNow } from "@/i18n/contentZh";
 
 const reasonColors: Record<StressReason, string> = {
   risk_rising: "text-risk-high bg-risk-high/10 border-risk-high/25",
@@ -53,9 +40,9 @@ function urgencyColor(score: number): {
       level: "medium",
     };
   return {
-    text: "text-slate-400",
-    bg: "bg-slate-500/10",
-    border: "border-slate-500/25",
+    text: "text-[var(--color-text-muted)]",
+    bg: "bg-[var(--color-neutral)]/10",
+    border: "border-[var(--color-neutral)]/25",
     level: "low",
   };
 }
@@ -76,13 +63,14 @@ export default function MarketStressPanel({
   onItemAction,
 }: MarketStressPanelProps) {
   const router = useRouter();
+  const { t, locale } = useLocale();
+  const isZh = locale === "zh";
 
   if (items.length === 0) {
     return (
-      <SectionCard title="Needs Attention Now">
-        <p className="text-sm text-slate-400">
-          No holdings require immediate attention. All positions are within
-          normal monitoring parameters.
+      <SectionCard title={t.stressPanel.title}>
+        <p className="text-sm text-[var(--color-text-muted)]">
+          {t.stressPanel.emptyCompact}
         </p>
       </SectionCard>
     );
@@ -90,30 +78,32 @@ export default function MarketStressPanel({
 
   const isCompact = variant === "compact";
   const helperText = isCompact
-    ? "Holdings with elevated urgency based on risk changes, events, and time-sensitive signals."
-    : "Holdings ranked by urgency. Urgency reflects decision-relevant factors: risk trend changes, pending events, abnormal moves, and time-sensitive exposure \u2014 not just risk score.";
+    ? t.stressPanel.helperCompact
+    : t.stressPanel.helperFull;
 
   return (
     <SectionCard
-      title="Needs Attention Now"
+      title={t.stressPanel.title}
       action={
-        <span className="text-xs text-slate-500">
-          {items.length} item{items.length !== 1 ? "s" : ""}
+        <span className="text-xs text-[var(--color-text-muted)]">
+          {items.length} {isZh ? "项" : (items.length !== 1 ? "items" : "item")}
         </span>
       }
     >
       {/* Helper line */}
-      <p className="text-xs text-slate-500 mb-4">{helperText}</p>
+      <p className="text-xs text-[var(--color-text-muted)] mb-4">{helperText}</p>
 
       {/* Context indicator */}
       {investorContext && !isCompact && (
         <div className="flex items-center gap-2 mb-3 text-[10px]">
-          <span className="font-semibold uppercase tracking-wider text-accent bg-accent/10 border border-accent/20 rounded px-1.5 py-0.5">
-            Context
+          <span className="font-semibold uppercase tracking-wider text-[var(--color-primary)] bg-[var(--color-primary)]/10 border border-[var(--color-primary)]/20 rounded px-1.5 py-0.5">
+            {t.stressPanel.contextLabel}
           </span>
-          <span className="text-slate-500">
-            {investorContext.risk_sensitivity.charAt(0).toUpperCase() + investorContext.risk_sensitivity.slice(1)} sensitivity
-            {investorContext.focus_sectors.length > 0 && ` \u00B7 Focus: ${investorContext.focus_sectors.join(", ")}`}
+          <span className="text-[var(--color-text-muted)]">
+            {isZh
+              ? `${investorContext.risk_sensitivity === "conservative" ? "保守" : investorContext.risk_sensitivity === "aggressive" ? "激进" : "适中"}敏感度`
+              : `${investorContext.risk_sensitivity.charAt(0).toUpperCase() + investorContext.risk_sensitivity.slice(1)} sensitivity`}
+            {investorContext.focus_sectors.length > 0 && ` \u00B7 ${isZh ? "重点" : "Focus"}: ${investorContext.focus_sectors.map(s => tSector(t, s)).join(", ")}`}
           </span>
         </div>
       )}
@@ -132,6 +122,7 @@ export default function MarketStressPanel({
               isFocusSector={isFocus}
               onClick={() => router.push(`/stock/${item.ticker}`)}
               onAction={onItemAction ? (action) => onItemAction(item.ticker, action) : undefined}
+              t={t}
             />
           );
         })}
@@ -139,16 +130,16 @@ export default function MarketStressPanel({
 
       {/* Portfolio version: before-next-close guidance */}
       {!isCompact && items.some((i) => i.urgency_score >= 35) && (
-        <div className="mt-4 rounded-lg px-3 py-2.5 bg-surface-overlay border border-surface-border">
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 block mb-1">
-            Review Before Next Session
+        <div className="mt-4 rounded-lg px-3 py-2.5 bg-[var(--color-surface-overlay)] border border-[var(--color-border)]">
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)] block mb-1">
+            {t.stressPanel.reviewBefore}
           </span>
-          <p className="text-sm text-slate-300 leading-relaxed">
+          <p className="text-sm text-[var(--color-text)] leading-relaxed">
             {items
               .filter((i) => i.urgency_score >= 35)
               .map(
                 (i) =>
-                  `${i.ticker} (urgency ${i.urgency_score}${i.reasons.includes("event_exposure") ? ", event pending" : ""}${i.reasons.includes("weekend_exposure") ? ", weekend exposure" : ""})`
+                  `${i.ticker} (${isZh ? "紧急度" : "urgency"} ${i.urgency_score}${i.reasons.includes("event_exposure") ? (isZh ? "，事件待决" : ", event pending") : ""}${i.reasons.includes("weekend_exposure") ? (isZh ? "，周末风险" : ", weekend exposure") : ""})`
               )
               .join(" \u00B7 ")}
           </p>
@@ -164,24 +155,44 @@ function StressItemCard({
   isFocusSector,
   onClick,
   onAction,
+  t,
 }: {
   item: MarketStressItem;
   compact: boolean;
   isFocusSector?: boolean;
   onClick: () => void;
   onAction?: (action: "details" | "watchlist" | "compare") => void;
+  t: import("@/i18n/types").Translations;
 }) {
+  const { locale } = useLocale();
+  const isZh = locale === "zh";
   const uc = urgencyColor(item.urgency_score);
+
+  const reasonLabels: Record<StressReason, string> = {
+    risk_rising: t.stressPanel.riskRising,
+    abnormal_move: t.stressPanel.abnormalMove,
+    high_bearish_event: t.stressPanel.bearishEvent,
+    weekend_exposure: t.stressPanel.weekendExposure,
+    event_exposure: t.stressPanel.eventExposure,
+  };
+
+  const reasonTooltips: Record<StressReason, string> = {
+    risk_rising: t.stressPanel.riskRisingTooltip,
+    abnormal_move: t.stressPanel.abnormalMoveTooltip,
+    high_bearish_event: t.stressPanel.bearishEventTooltip,
+    weekend_exposure: t.stressPanel.weekendTooltip,
+    event_exposure: t.stressPanel.eventTooltip,
+  };
 
   return (
     <button
       onClick={onClick}
-      className={`w-full text-left rounded-lg border px-3 py-3 transition-colors hover:border-accent/30 group ${uc.border} ${uc.bg}`}
+      className={`w-full text-left rounded-lg border px-3 py-3 transition-colors hover:border-[var(--color-primary)]/30 group ${uc.border} ${uc.bg}`}
     >
       {/* Row 1: Ticker + badges + urgency score + clickability hint */}
       <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-        <span className="text-sm font-semibold text-white">{item.ticker}</span>
-        <span className="text-xs text-slate-500 hidden sm:inline">{item.company_name}</span>
+        <span className="text-sm font-semibold text-[var(--color-text)]">{item.ticker}</span>
+        <span className="text-xs text-[var(--color-text-muted)] hidden sm:inline">{item.company_name}</span>
         <div className="flex items-center gap-1.5 ml-auto">
           <RiskBadge level={item.risk_level} compact />
           <TrendBadge trend={item.risk_trend} />
@@ -189,20 +200,20 @@ function StressItemCard({
             className={`text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded border ${uc.text} ${uc.border}`}
           >
             {uc.level === "high"
-              ? "Urgent"
+              ? t.stressPanel.urgent
               : uc.level === "medium"
-                ? "Elevated"
-                : "Watch"}
+                ? t.stressPanel.elevated
+                : t.stressPanel.watchLevel}
           </span>
-          <span className="text-slate-600 group-hover:text-slate-400 text-sm ml-1 transition-colors">&rarr;</span>
+          <span className="opacity-0 group-hover:opacity-100 text-[var(--color-text-muted)] text-sm ml-1 transition-opacity">&rarr;</span>
         </div>
       </div>
 
       {/* Row 2: Reason tags with info tooltips */}
       <div className="flex flex-wrap gap-1.5 mb-1.5 items-center">
         {isFocusSector && (
-          <span className="text-[10px] font-medium px-1.5 py-0.5 rounded border text-accent bg-accent/10 border-accent/20">
-            Focus Sector
+          <span className="text-[10px] font-medium px-1.5 py-0.5 rounded border text-[var(--color-primary)] bg-[var(--color-primary)]/10 border-[var(--color-primary)]/20">
+            {t.stressPanel.focusSector}
           </span>
         )}
         {item.reasons.map((reason) => (
@@ -218,32 +229,32 @@ function StressItemCard({
 
       {/* Row 3: Why this surfaced */}
       <div className="flex gap-2">
-        <span className="shrink-0 text-[10px] font-semibold uppercase tracking-wider text-accent bg-accent/10 border border-accent/20 rounded px-1.5 py-0.5 leading-tight self-start mt-px">
-          Why this surfaced
+        <span className="shrink-0 text-[10px] font-semibold uppercase tracking-wider text-[var(--color-primary)] bg-[var(--color-primary)]/10 border border-[var(--color-primary)]/20 rounded px-1.5 py-0.5 leading-tight self-start mt-px">
+          {t.stressPanel.whySurfaced}
         </span>
-        <p className="text-xs text-slate-400 leading-relaxed">{item.why_now}</p>
+        <p className="text-xs text-[var(--color-text-muted)] leading-relaxed">{isZh ? translateWhyNow(item.why_now) : item.why_now}</p>
       </div>
 
       {/* Row 4: Action buttons — compact variant with onAction */}
       {compact && onAction && (
-        <div className="flex items-center gap-2 mt-2 pt-2 border-t border-surface-border/50">
+        <div className="flex items-center gap-2 mt-2 pt-2 border-t border-[var(--color-border)]">
           <button
             onClick={(e) => { e.stopPropagation(); onAction("details"); }}
-            className="px-3 py-2 text-xs rounded-md border text-slate-500 border-surface-border hover:text-slate-300 hover:border-slate-500 transition-colors active:scale-[0.96]"
+            className="px-3 py-2 text-xs rounded-md border text-[var(--color-text-muted)] border-[var(--color-border)] hover:text-[var(--color-text)] hover:border-[var(--color-text-muted)] transition-colors active:scale-[0.96]"
           >
-            Details
+            {t.common.details}
           </button>
           <button
             onClick={(e) => { e.stopPropagation(); onAction("watchlist"); }}
-            className="px-3 py-2 text-xs rounded-md border text-slate-500 border-surface-border hover:text-slate-300 hover:border-slate-500 transition-colors active:scale-[0.96]"
+            className="px-3 py-2 text-xs rounded-md border text-[var(--color-text-muted)] border-[var(--color-border)] hover:text-[var(--color-text)] hover:border-[var(--color-text-muted)] transition-colors active:scale-[0.96]"
           >
-            Watchlist
+            {t.stressPanel.watchlistBtn}
           </button>
           <button
             onClick={(e) => { e.stopPropagation(); onAction("compare"); }}
-            className="px-3 py-2 text-xs rounded-md border text-slate-500 border-surface-border hover:text-slate-300 hover:border-slate-500 transition-colors active:scale-[0.96]"
+            className="px-3 py-2 text-xs rounded-md border text-[var(--color-text-muted)] border-[var(--color-border)] hover:text-[var(--color-text)] hover:border-[var(--color-text-muted)] transition-colors active:scale-[0.96]"
           >
-            Compare
+            {t.common.compare}
           </button>
         </div>
       )}
@@ -251,17 +262,17 @@ function StressItemCard({
       {/* Row 5: Urgency breakdown — only in full variant */}
       {!compact && (
         <div className="flex items-center gap-2 mt-2">
-          <span className="text-[10px] text-slate-600 uppercase tracking-wider">
-            Urgency
+          <span className="text-[10px] text-[var(--color-text-muted)]/60 uppercase tracking-wider">
+            {isZh ? "紧急度" : "Urgency"}
           </span>
-          <div className="flex-1 h-1.5 rounded-full bg-surface-raised overflow-hidden">
+          <div className="flex-1 h-1.5 rounded-full bg-[var(--color-surface)] overflow-hidden">
             <div
               className={`h-full rounded-full transition-all ${
                 item.urgency_score >= 60
                   ? "bg-risk-high"
                   : item.urgency_score >= 35
                     ? "bg-risk-medium"
-                    : "bg-slate-500"
+                    : "bg-[var(--color-neutral)]"
               }`}
               style={{ width: `${item.urgency_score}%` }}
             />

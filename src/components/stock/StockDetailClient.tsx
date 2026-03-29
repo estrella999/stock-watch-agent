@@ -1,15 +1,20 @@
 "use client";
 
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { useLocale } from "@/i18n/context";
+import { useTranslateRisk, useTranslateResearch, useTranslateResearchBrief, useTranslateProtocol, useTranslateWhatChanged, useTranslateSignals, useTranslateNews, useTranslateDerivedFacts } from "@/i18n/useContentZh";
 import { useStockData } from "@/hooks/useStockData";
 import { useWatchlist } from "@/hooks/useWatchlist";
+import { useToast } from "@/components/shared/Toast";
 import { usePortfolio } from "@/hooks/usePortfolio";
 import { useInvestorContext } from "@/hooks/useInvestorContext";
 import { fetchRiskSparkline } from "@/services/riskService";
 import StateWrapper from "@/components/shared/StateWrapper";
+import Accordion from "@/components/shared/Accordion";
 import StockHeaderCard from "@/components/stock/StockHeaderCard";
-import ResearchSummaryCard from "@/components/cards/ResearchSummaryCard";
+import TldrCard from "@/components/stock/TldrCard";
+
 import RiskModule from "@/components/stock/RiskModule";
 import RiskTrendModule from "@/components/stock/RiskTrendModule";
 import RiskProtocolCard from "@/components/stock/RiskProtocolCard";
@@ -18,23 +23,36 @@ import TimeSensitiveSignals from "@/components/stock/TimeSensitiveSignals";
 import PrioritizedNewsList from "@/components/stock/PrioritizedNewsList";
 import AgentStatusPanel from "@/components/agents/AgentStatusPanel";
 import SetAlertDrawer from "@/components/stock/SetAlertDrawer";
-import SummaryStrip from "@/components/stock/SummaryStrip";
+
+import Link from "next/link";
 import ScoreContextBlock from "@/components/stock/ScoreContextBlock";
 import ResearchBriefCard from "@/components/stock/ResearchBriefCard";
+import TaskContextBanner from "@/components/stock/TaskContextBanner";
 
 export default function StockDetailClient() {
   const params = useParams<{ ticker: string }>();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const ticker = (params.ticker ?? "").toUpperCase();
+  const taskId = searchParams.get("task_id");
 
   const { state, data, agents, error } = useStockData(ticker);
   const watchlist = useWatchlist();
   const portfolio = usePortfolio();
+  const { toast } = useToast();
   const { context: investorContext } = useInvestorContext();
+  const { t } = useLocale();
+  const tRisk = useTranslateRisk(ticker, data?.risk ?? {} as any);
+  const tResearch = useTranslateResearch(ticker, data?.research ?? {} as any);
+  const tBrief = useTranslateResearchBrief(ticker, data?.research_brief ?? null);
+  const tProtocol = useTranslateProtocol(data?.risk_protocol ?? {} as any);
+  const tWhatChanged = useTranslateWhatChanged(ticker, data?.what_changed_7d ?? {} as any);
+  const tSignals = useTranslateSignals(data?.time_sensitive_signals ?? []);
+  const tNews = useTranslateNews(data?.prioritized_news ?? []);
+  const tDerivedFacts = useTranslateDerivedFacts(data?.derived_facts);
   const [sparkline, setSparkline] = useState<number[]>([]);
   const [alertOpen, setAlertOpen] = useState(false);
 
-  // Track recently viewed — only when user actually opens a stock detail page
   useEffect(() => {
     if (!ticker) return;
     try {
@@ -52,48 +70,52 @@ export default function StockDetailClient() {
     fetchRiskSparkline(ticker).then(setSparkline);
   }, [ticker]);
 
-  // Show agent status during loading
   if (state === "loading" && agents.length > 0) {
     return (
-      <div className="max-w-4xl mx-auto flex flex-col gap-6">
-        <h1 className="text-xl font-bold text-white">{ticker}</h1>
-        <AgentStatusPanel agents={agents} defaultOpen />
-        <div className="flex flex-col items-center gap-3 py-10">
-          <div className="w-8 h-8 border-2 border-accent border-t-transparent rounded-full animate-spin" />
-          <p className="text-sm text-slate-500">
-            Running agents for {ticker}...
-          </p>
-        </div>
+      <div className="max-w-4xl mx-auto flex flex-col items-center gap-3 py-10">
+        <h1 className="text-xl font-bold text-[var(--color-text)]">{ticker}</h1>
+        <div className="w-8 h-8 border-2 border-[var(--color-primary)] border-t-transparent rounded-full animate-spin" />
+        <p className="text-sm text-[var(--color-text-muted)]">
+          {t.stock.runningAgents} {ticker}...
+        </p>
       </div>
     );
   }
 
   return (
     <div className="max-w-4xl mx-auto">
+      <button
+        onClick={() => router.back()}
+        className="mb-2 text-xs text-[var(--color-text-muted)] hover:text-[var(--color-text)] transition-colors flex items-center gap-1"
+      >
+        ← {t.common.back}
+      </button>
+      {taskId && <TaskContextBanner taskId={taskId} />}
+
       <StateWrapper
         state={state}
-        errorMessage={error ?? `Failed to load data for ${ticker}`}
-        loadingMessage={`Running agents for ${ticker}...`}
+        errorMessage={error ?? `${t.common.error} — ${ticker}`}
+        loadingMessage={`${t.stock.runningAgents} ${ticker}...`}
       >
         {data && (
           <div className="flex flex-col gap-3 sm:gap-5 animate-stagger">
-            {/* ── Layer 1: What is happening now ── */}
-
-            {/* 1. Header */}
+            {/* ── Header ── */}
             <StockHeaderCard
               quote={data.quote}
               riskLevel={data.risk.risk_level}
               riskTrend={data.risk.risk_trend_7d}
               inWatchlist={watchlist.has(ticker)}
               inPortfolio={portfolio.has(ticker)}
-              onAddWatchlist={() =>
-                watchlist.has(ticker)
-                  ? watchlist.remove(ticker)
-                  : watchlist.add(ticker)
-              }
-              onAddCompare={() =>
-                router.push(`/compare?add=${ticker}`)
-              }
+              onAddWatchlist={() => {
+                if (watchlist.has(ticker)) {
+                  watchlist.remove(ticker);
+                  toast("已从关注列表移除", "info");
+                } else {
+                  watchlist.add(ticker);
+                  toast("已加入关注列表", "success");
+                }
+              }}
+              onAddCompare={() => router.push(`/compare?add=${ticker}`)}
               onAddPortfolio={() =>
                 portfolio.has(ticker)
                   ? portfolio.remove(ticker)
@@ -102,73 +124,92 @@ export default function StockDetailClient() {
               onSetAlert={() => setAlertOpen(true)}
             />
 
-            {/* 2. Summary Strip — Now / Why / What needs checking */}
-            <SummaryStrip
-              risk={data.risk}
-              protocol={data.risk_protocol}
-              brief={data.research_brief ?? undefined}
-              canonical={data.canonical}
-              eventState={data.event_monitoring}
+            {/* ── TL;DR Card — one glance summary ── */}
+            <TldrCard
+              ticker={ticker}
+              riskScore={data.risk.risk_score}
+              riskLevel={data.risk.risk_level}
+              riskTrend={data.risk.risk_trend_7d}
+              whatChanged={tWhatChanged?.summary}
             />
 
-            {/* 2b. Score Context — bridge between summary and risk framework */}
-            <ScoreContextBlock
-              risk={data.risk}
-              eventState={data.event_monitoring}
-            />
-
-            {/* ── Layer 2: Risk framework ── */}
-
-            {/* 3. Risk Analysis */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-              <RiskModule risk={data.risk} />
-              {/* 4. Risk Trend */}
-              <RiskTrendModule
-                risk={data.risk}
-                sparklineData={sparkline}
-                derivedFacts={data.derived_facts}
-              />
+            {/* Source-aware CTA */}
+            <div className="flex items-center gap-3">
+              {taskId ? (
+                <Link href="/inbox/" className="text-xs text-[var(--color-primary)] hover:underline">
+                  {t.stock.ctaBackToInbox}
+                </Link>
+              ) : (
+                <button
+                  onClick={() => setAlertOpen(true)}
+                  className="text-xs text-[var(--color-primary)] hover:underline"
+                >
+                  {t.stock.ctaSetAlert}
+                </button>
+              )}
             </div>
 
-            {/* 5. Risk Protocol */}
-            <RiskProtocolCard
-              protocol={data.risk_protocol}
-              riskLevel={data.risk.risk_level}
-              riskScore={data.risk.risk_score}
-              sector={data.quote.sector}
-              investorContext={investorContext}
+            {/* ── Accordion sections ── */}
+            <Accordion
+              sections={[
+                {
+                  id: "overview",
+                  title: t.stock.sectionOverview,
+                  defaultOpen: true,
+                  children: (
+                    <>
+                      <ScoreContextBlock
+                        risk={tRisk}
+                        eventState={data.event_monitoring}
+                      />
+                      <RiskModule risk={tRisk} />
+                      <RiskTrendModule
+                        risk={tRisk}
+                        sparklineData={sparkline}
+                        derivedFacts={tDerivedFacts}
+                      />
+                      <RiskProtocolCard
+                        protocol={tProtocol}
+                        riskLevel={data.risk.risk_level}
+                        riskScore={data.risk.risk_score}
+                        sector={data.quote.sector}
+                        investorContext={investorContext}
+                      />
+                    </>
+                  ),
+                },
+                {
+                  id: "research",
+                  title: tBrief || tNews.length > 0
+                    ? `${t.stock.sectionResearch}（${t.stock.sectionResearchPreview.replace("{briefCount}", tBrief ? "1" : "0").replace("{newsCount}", String(tNews.length))}）`
+                    : t.stock.sectionResearch,
+                  children: (
+                    <>
+                      {tBrief && (
+                        <ResearchBriefCard
+                          brief={tBrief}
+                          riskLevel={data.risk.risk_level}
+                          protocol={data.risk_protocol.protocol}
+                          investorContext={investorContext}
+                          sector={data.quote.sector}
+                          source={data.research_brief_source}
+                        />
+                      )}
+                      <WhatChangedCard data={tWhatChanged} />
+                      <TimeSensitiveSignals signals={tSignals} />
+                      <PrioritizedNewsList items={tNews} />
+                    </>
+                  ),
+                },
+                {
+                  id: "pipeline",
+                  title: t.stock.sectionPipeline,
+                  children: (
+                    <AgentStatusPanel agents={data.agents} />
+                  ),
+                },
+              ]}
             />
-
-            {/* ── Layer 3: Research interpretation ── */}
-
-            {/* 6. AI Research Summary — beginner-friendly overview */}
-            <ResearchSummaryCard research={data.research} />
-
-            {/* 7. Research Brief — analyst-prep layer (LLM-generated or mock fallback) */}
-            {data.research_brief && (
-              <ResearchBriefCard
-                brief={data.research_brief}
-                riskLevel={data.risk.risk_level}
-                protocol={data.risk_protocol.protocol}
-                investorContext={investorContext}
-                sector={data.quote.sector}
-                source={data.research_brief_source}
-              />
-            )}
-
-            {/* ── Layer 4: Evidence / event detail ── */}
-
-            {/* 8. What Changed in the Last 7 Days */}
-            <WhatChangedCard data={data.what_changed_7d} />
-
-            {/* 9. Time-Sensitive Signals */}
-            <TimeSensitiveSignals signals={data.time_sensitive_signals} />
-
-            {/* 10. Events & News */}
-            <PrioritizedNewsList items={data.prioritized_news} />
-
-            {/* 11. Agent Pipeline */}
-            <AgentStatusPanel agents={data.agents} />
           </div>
         )}
       </StateWrapper>

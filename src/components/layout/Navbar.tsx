@@ -2,6 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useLocale } from "@/i18n/context";
+import LanguageToggle from "./LanguageToggle";
+import ThemeToggle from "./ThemeToggle";
 
 interface NavbarProps {
   onMenuToggle?: () => void;
@@ -10,6 +13,7 @@ interface NavbarProps {
 
 export default function Navbar({ onMenuToggle, hideSearch }: NavbarProps) {
   const router = useRouter();
+  const { t } = useLocale();
   const [query, setQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
 
@@ -17,7 +21,6 @@ export default function Navbar({ onMenuToggle, hideSearch }: NavbarProps) {
     e.preventDefault();
     const ticker = query.trim().toUpperCase();
     if (ticker) {
-      // Save to recently viewed
       try {
         const RECENT_KEY = "swa-recent-viewed";
         const stored = localStorage.getItem(RECENT_KEY);
@@ -34,13 +37,13 @@ export default function Navbar({ onMenuToggle, hideSearch }: NavbarProps) {
   };
 
   return (
-    <header className="flex items-center justify-between h-14 px-4 sm:px-6 bg-surface-raised border-b border-surface-border">
+    <header className="flex items-center justify-between h-14 px-4 sm:px-6 bg-[var(--color-surface)] border-b border-[var(--color-border)]">
       <div className="flex items-center gap-3">
         {/* Hamburger — mobile only */}
         <button
           onClick={onMenuToggle}
-          className="flex items-center justify-center w-9 h-9 rounded-md text-slate-400 hover:text-white hover:bg-surface-overlay transition-colors lg:hidden"
-          aria-label="Toggle menu"
+          className="flex items-center justify-center w-9 h-9 rounded-md text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-overlay)] transition-colors lg:hidden"
+          aria-label={t.nav.toggleMenu}
         >
           <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
             <line x1="3" y1="5" x2="17" y2="5" />
@@ -51,63 +54,70 @@ export default function Navbar({ onMenuToggle, hideSearch }: NavbarProps) {
 
         <button
           onClick={() => router.push("/")}
-          className="text-lg font-semibold text-white tracking-tight"
+          className="text-lg font-semibold text-[var(--color-text)] tracking-tight"
         >
-          Stock Watch Agent
+          {t.nav.appName}
         </button>
       </div>
 
-      {/* Search — hidden on home page (hero search is primary there) */}
-      {!hideSearch && (
-        <>
-          {/* Desktop search */}
-          <form onSubmit={handleSearch} className="hidden sm:flex items-center gap-2">
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Jump to ticker..."
-              className="w-56 px-3 py-1.5 text-sm rounded-md bg-surface border border-surface-border text-slate-200 placeholder-slate-500 focus:outline-none focus:border-accent transition-colors"
-            />
-            <button
-              type="submit"
-              className="px-3 py-1.5 text-sm rounded-md bg-accent hover:bg-accent-hover text-white transition-colors"
-            >
-              Go
-            </button>
-          </form>
+      <div className="flex items-center gap-2">
+        {/* Theme toggle */}
+        <ThemeToggle />
+        {/* Language toggle */}
+        <LanguageToggle />
 
-          {/* Mobile search toggle */}
-          <button
-            onClick={() => setSearchOpen(!searchOpen)}
-            className="flex items-center justify-center w-9 h-9 rounded-md text-slate-400 hover:text-white hover:bg-surface-overlay transition-colors sm:hidden"
-            aria-label="Search"
-          >
-            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-              <circle cx="7.5" cy="7.5" r="5" />
-              <line x1="11" y1="11" x2="16" y2="16" />
-            </svg>
-          </button>
-        </>
-      )}
+        {/* Search — hidden on home page (hero search is primary there) */}
+        {!hideSearch && (
+          <>
+            {/* Desktop search */}
+            <form onSubmit={handleSearch} className="hidden sm:flex items-center gap-2">
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={t.nav.jumpToTicker}
+                className="w-56 px-3 py-1.5 text-sm rounded-md bg-[var(--color-bg)] border border-[var(--color-border)] text-[var(--color-text)] placeholder-[var(--color-text-muted)] focus:outline-none focus:border-[var(--color-primary)] transition-colors"
+              />
+              <button
+                type="submit"
+                className="px-3 py-1.5 text-sm rounded-md bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white transition-colors"
+              >
+                {t.common.go}
+              </button>
+            </form>
+
+            {/* Mobile search toggle */}
+            <button
+              onClick={() => setSearchOpen(!searchOpen)}
+              className="flex items-center justify-center w-9 h-9 rounded-md text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-overlay)] transition-colors sm:hidden"
+              aria-label={t.common.search}
+            >
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+                <circle cx="7.5" cy="7.5" r="5" />
+                <line x1="11" y1="11" x2="16" y2="16" />
+              </svg>
+            </button>
+          </>
+        )}
+      </div>
 
       {/* Mobile search expanded — slides under navbar */}
       {!hideSearch && searchOpen && (
-        <div className="absolute top-14 left-0 right-0 z-30 bg-surface-raised border-b border-surface-border px-4 py-3 sm:hidden">
+        <div className="absolute top-14 left-0 right-0 z-30 bg-[var(--color-surface)] border-b border-[var(--color-border)] px-4 py-3 sm:hidden">
           <form onSubmit={handleSearch} className="flex items-center gap-2">
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Jump to ticker..."
+              placeholder={t.nav.jumpToTicker}
               autoFocus
-              className="flex-1 px-3 py-2.5 text-sm rounded-md bg-surface border border-surface-border text-slate-200 placeholder-slate-500 focus:outline-none focus:border-accent transition-colors"
+              className="flex-1 px-3 py-2.5 text-sm rounded-md bg-[var(--color-bg)] border border-[var(--color-border)] text-[var(--color-text)] placeholder-[var(--color-text-muted)] focus:outline-none focus:border-[var(--color-primary)] transition-colors"
             />
             <button
               type="submit"
-              className="px-4 py-2.5 text-sm rounded-md bg-accent hover:bg-accent-hover text-white transition-colors"
+              className="px-4 py-2.5 text-sm rounded-md bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white transition-colors"
             >
-              Go
+              {t.common.go}
             </button>
           </form>
         </div>

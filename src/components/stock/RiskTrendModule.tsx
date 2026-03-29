@@ -1,4 +1,7 @@
+"use client";
+
 import type { RiskProfile, StockDerivedFacts } from "@/types";
+import { useLocale } from "@/i18n/context";
 import SectionCard from "@/components/cards/SectionCard";
 import TrendBadge from "@/components/badges/TrendBadge";
 
@@ -71,15 +74,16 @@ export default function RiskTrendModule({
   sparklineData,
   derivedFacts,
 }: RiskTrendModuleProps) {
+  const { t } = useLocale();
   return (
-    <SectionCard title="Risk Trend">
+    <SectionCard title={t.riskTrend.title}>
       <div className="flex items-center gap-6 mb-4">
         <div className="flex flex-col gap-1">
-          <span className="text-[10px] text-slate-500 uppercase">7-Day Risk Trend</span>
+          <span className="text-[10px] text-[var(--color-text-muted)] uppercase">{t.riskTrend.trend7d}</span>
           <TrendBadge trend={risk.risk_trend_7d} />
         </div>
         <div className="flex flex-col gap-1">
-          <span className="text-[10px] text-slate-500 uppercase">30-Day Risk Trend</span>
+          <span className="text-[10px] text-[var(--color-text-muted)] uppercase">{t.riskTrend.trend30d}</span>
           <TrendBadge trend={risk.risk_trend_30d} />
         </div>
         <div className="ml-auto">
@@ -87,7 +91,7 @@ export default function RiskTrendModule({
         </div>
       </div>
 
-      <p className="text-sm text-slate-400 leading-relaxed">
+      <p className="text-sm text-[var(--color-text-muted)] leading-relaxed">
         {derivedFacts?.trend_explanation_derived ?? risk.trend_explanation}
       </p>
     </SectionCard>

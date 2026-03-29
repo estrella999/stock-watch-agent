@@ -1,6 +1,9 @@
-import type { Sentiment } from "@/types";
+"use client";
 
-const config: Record<Sentiment, { className: string }> = {
+import type { Sentiment } from "@/types";
+import { useLocale } from "@/i18n/context";
+
+const configClass: Record<Sentiment, { className: string }> = {
   bullish: {
     className: "bg-sentiment-bullish/15 text-sentiment-bullish border-sentiment-bullish/30",
   },
@@ -17,12 +20,19 @@ interface SentimentBadgeProps {
 }
 
 export default function SentimentBadge({ sentiment }: SentimentBadgeProps) {
-  const { className } = config[sentiment];
+  const { t } = useLocale();
+  const { className } = configClass[sentiment];
+  const labels: Record<Sentiment, string> = {
+    bullish: t.sentiment.bullish,
+    bearish: t.sentiment.bearish,
+    neutral: t.sentiment.neutral,
+  };
+
   return (
     <span
       className={`inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium border ${className}`}
     >
-      {sentiment.charAt(0).toUpperCase() + sentiment.slice(1)}
+      {labels[sentiment]}
     </span>
   );
 }

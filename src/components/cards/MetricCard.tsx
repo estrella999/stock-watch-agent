@@ -16,16 +16,16 @@ export default function MetricCard({
       ? "text-risk-low"
       : trend === "negative"
         ? "text-risk-high"
-        : "text-slate-400";
+        : "text-[var(--color-text-muted)]";
 
   return (
-    <div className="flex flex-col gap-1 p-4 rounded-xl bg-surface-raised border border-surface-border hover:bg-surface-overlay/50 transition-colors duration-200">
-      <span className="text-xs text-slate-500 uppercase tracking-wider">
+    <div className="flex flex-col gap-1 p-4 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] hover:bg-[var(--color-surface-overlay)] transition-colors duration-200">
+      <span className="text-xs text-[var(--color-text-muted)] uppercase tracking-wider">
         {label}
       </span>
       <span className={`text-xl font-semibold ${trendColor}`}>{value}</span>
       {subValue && (
-        <span className="text-xs text-slate-500">{subValue}</span>
+        <span className="text-xs text-[var(--color-text-muted)]">{subValue}</span>
       )}
     </div>
   );

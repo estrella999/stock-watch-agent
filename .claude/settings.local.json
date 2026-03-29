@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cd /c/Users/Nicole/Downloads/\"Investment Agent Project\"/stock-watch-agent)",
+      "Bash(wc -l src/services/*.ts src/lib/*.ts)",
+      "Bash(npm install:*)",
+      "Bash(npx tsc:*)",
+      "Bash(node -e \"const yf = require\\(''yahoo-finance2''\\); console.log\\(typeof yf, typeof yf.default, Object.keys\\(yf\\).slice\\(0,10\\)\\)\")",
+      "Bash(node --input-type=module -e \"import yf from ''yahoo-finance2''; console.log\\(typeof yf, typeof yf.quote, typeof yf.historical\\)\")",
+      "Bash(node --input-type=module -e \"import YF from ''yahoo-finance2''; const yf = new YF\\(\\); console.log\\(typeof yf.quote, typeof yf.historical, typeof yf.chart\\)\")",
+      "Bash(node --input-type=module -e \"import YF from ''yahoo-finance2''; const yf = new YF\\(\\); console.log\\(Object.getOwnPropertyNames\\(Object.getPrototypeOf\\(yf\\)\\).join\\('', ''\\)\\)\")",
+      "Bash(node --input-type=module -e \":*)",
+      "Bash(netstat -ano)",
+      "Bash(tasklist)",
+      "Bash(taskkill:*)",
+      "Bash(cd:*)",
+      "Bash(curl:*)",
+      "Bash(python3 -m json.tool)",
+      "Bash(xargs -I{} taskkill //PID {} //F)",
+      "Bash(npm uninstall:*)",
+      "Bash(npx tsx -e \":*)",
+      "Bash(python3 -c \":*)",
+      "Bash(python3 -c \"import json,sys; d=json.load\\(sys.stdin\\); print\\(f\"\"Missions: {len\\(d[''''missions'''']\\)}\"\"\\)\")",
+      "Bash(python3 -c \"import json,sys; d=json.load\\(sys.stdin\\); print\\(f\"\"pending: {d[''''total'''']}\"\"\\)\")",
+      "Bash(npm run:*)"
+    ]
+  }
+}

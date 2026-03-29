@@ -8,15 +8,19 @@ import type { SortKey, FilterKey } from "@/components/watchlist/WatchlistTable";
 import StateWrapper from "@/components/shared/StateWrapper";
 import type { WatchlistItem, PageState } from "@/types";
 import { mockWatchlistItems } from "@/data/mock";
+import { useLocale } from "@/i18n/context";
+import { useTranslateWatchlistItems } from "@/i18n/useContentZh";
 
 const STORAGE_KEY = "swa-watchlist";
 
 export default function WatchlistPage() {
   const router = useRouter();
+  const { t } = useLocale();
   const [state, setState] = useState<PageState>("loading");
   const [items, setItems] = useState<WatchlistItem[]>([]);
   const [sortBy, setSortBy] = useState<SortKey>("risk_level");
   const [filterBy, setFilterBy] = useState<FilterKey>("all");
+  const tItems = useTranslateWatchlistItems(items);
 
   useEffect(() => {
     // Simulate load delay
@@ -54,21 +58,21 @@ export default function WatchlistPage() {
     <div className="max-w-6xl mx-auto">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-xl font-bold text-white">Watchlist</h1>
-          <p className="text-xs text-slate-500 mt-0.5">
-            {items.length} stock{items.length !== 1 ? "s" : ""} tracked
+          <h1 className="text-xl font-bold text-[var(--color-text)]">{t.watchlistPage.title}</h1>
+          <p className="text-xs text-[var(--color-text-muted)] mt-0.5">
+            {items.length} {t.watchlistPage.stocksTracked}
           </p>
         </div>
       </div>
 
       <StateWrapper
         state={state}
-        emptyMessage="Your watchlist is empty. Search for a stock to add it."
-        loadingMessage="Loading watchlist..."
+        emptyMessage={t.watchlistPage.emptyMessage}
+        loadingMessage={t.watchlistPage.loadingMessage}
       >
-        <SectionCard title="Watched Stocks">
+        <SectionCard title={t.watchlistPage.watchedStocks}>
           <WatchlistTable
-            items={items}
+            items={tItems}
             sortBy={sortBy}
             filterBy={filterBy}
             onSort={setSortBy}

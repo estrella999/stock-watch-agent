@@ -1,6 +1,9 @@
+"use client";
+
 import type { TimeSensitiveSignal, SignalUrgency } from "@/types";
 import SectionCard from "@/components/cards/SectionCard";
 import WhyNowExplainer from "@/components/shared/WhyNowExplainer";
+import { useLocale } from "@/i18n/context";
 
 const urgencyConfig: Record<SignalUrgency, { color: string; border: string; bg: string }> = {
   high: {
@@ -14,9 +17,9 @@ const urgencyConfig: Record<SignalUrgency, { color: string; border: string; bg: 
     bg: "bg-risk-medium/10",
   },
   low: {
-    color: "text-slate-400",
-    border: "border-surface-border",
-    bg: "bg-surface-overlay/50",
+    color: "text-[var(--color-text-muted)]",
+    border: "border-[var(--color-border)]",
+    bg: "bg-[var(--color-surface-overlay)]",
   },
 };
 
@@ -27,14 +30,16 @@ interface TimeSensitiveSignalsProps {
 export default function TimeSensitiveSignals({
   signals,
 }: TimeSensitiveSignalsProps) {
+  const { t, locale } = useLocale();
+
   if (signals.length === 0) {
     return (
-      <SectionCard title="Time-Sensitive Signals">
-        <p className="text-xs text-slate-500 mb-4">
-          Upcoming deadlines and time windows that may affect risk exposure.
+      <SectionCard title={t.timeSignals.title}>
+        <p className="text-xs text-[var(--color-text-muted)] mb-4">
+          {t.timeSignals.helperText}
         </p>
-        <p className="text-sm text-slate-500">
-          No time-sensitive signals active.
+        <p className="text-sm text-[var(--color-text-muted)]">
+          {t.timeSignals.noSignals}
         </p>
       </SectionCard>
     );
@@ -51,7 +56,7 @@ export default function TimeSensitiveSignals({
   if (allLow) {
     const uc = urgencyConfig.low;
     return (
-      <SectionCard title="Time-Sensitive Signals">
+      <SectionCard title={t.timeSignals.title}>
         <div className="flex flex-col gap-3">
           {signals.map((signal, i) => (
             <div
@@ -59,14 +64,14 @@ export default function TimeSensitiveSignals({
               className={`rounded-lg border px-3 py-3 ${uc.border} ${uc.bg}`}
             >
               <div className="flex items-center gap-2 mb-1">
-                <span className="text-sm font-medium text-slate-300">{signal.label}</span>
+                <span className="text-sm font-medium text-[var(--color-text)]">{signal.label}</span>
                 <span className={`ml-auto text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded border ${uc.color} ${uc.border}`}>
-                  low
+                  {t.common.low}
                 </span>
               </div>
-              <p className="text-xs text-slate-500 leading-relaxed mb-1">{signal.description}</p>
-              <p className="text-xs text-slate-500">
-                Deadline: {formatDeadline(signal.deadline)}
+              <p className="text-xs text-[var(--color-text-muted)] leading-relaxed mb-1">{signal.description}</p>
+              <p className="text-xs text-[var(--color-text-muted)]">
+                {t.timeSignals.deadline} {formatDeadline(signal.deadline, locale, t)}
               </p>
             </div>
           ))}
@@ -77,16 +82,16 @@ export default function TimeSensitiveSignals({
 
   return (
     <SectionCard
-      title="Time-Sensitive Signals"
+      title={t.timeSignals.title}
       action={
-        <span className="text-xs text-slate-500">
-          {signals.length} signal{signals.length !== 1 ? "s" : ""}
+        <span className="text-xs text-[var(--color-text-muted)]">
+          {signals.length} {t.timeSignals.signals}
         </span>
       }
     >
       {/* Helper line */}
-      <p className="text-xs text-slate-500 mb-4">
-        Upcoming deadlines and time windows that may affect risk exposure. Review before the indicated deadline.
+      <p className="text-xs text-[var(--color-text-muted)] mb-4">
+        {t.timeSignals.helperTextWithReview}
       </p>
 
       <div className="flex flex-col gap-3">
@@ -99,7 +104,7 @@ export default function TimeSensitiveSignals({
             >
               {/* Header row */}
               <div className="flex items-center gap-2 mb-1.5">
-                <span className="text-sm font-medium text-slate-200">
+                <span className="text-sm font-medium text-[var(--color-text)]">
                   {signal.label}
                 </span>
                 <span
@@ -110,13 +115,13 @@ export default function TimeSensitiveSignals({
               </div>
 
               {/* Description — hidden on mobile to reduce card height */}
-              <p className="text-sm text-slate-300 leading-relaxed mb-1 hidden sm:block">
+              <p className="text-sm text-[var(--color-text)] leading-relaxed mb-1 hidden sm:block">
                 {signal.description}
               </p>
 
               {/* Deadline */}
-              <p className="text-xs text-slate-500">
-                Deadline: {formatDeadline(signal.deadline)}
+              <p className="text-xs text-[var(--color-text-muted)]">
+                {t.timeSignals.deadline} {formatDeadline(signal.deadline, locale, t)}
               </p>
 
               {/* Why now */}
@@ -129,23 +134,31 @@ export default function TimeSensitiveSignals({
   );
 }
 
-function formatDeadline(isoString: string): string {
+function formatDeadline(isoString: string, locale: string = "en", t?: import("@/i18n/types").Translations): string {
   const d = new Date(isoString);
   const now = new Date();
   const diffMs = d.getTime() - now.getTime();
   const diffHours = Math.floor(diffMs / 3_600_000);
   const diffDays = Math.floor(diffHours / 24);
 
-  const dateStr = d.toLocaleDateString("en-US", {
+  const loc = locale === "zh" ? "zh-CN" : "en-US";
+  const dateStr = d.toLocaleDateString(loc, {
     weekday: "short",
     month: "short",
     day: "numeric",
   });
-  const timeStr = d.toLocaleTimeString("en-US", {
+  const timeStr = d.toLocaleTimeString(loc, {
     hour: "2-digit",
     minute: "2-digit",
-    hour12: true,
+    hour12: locale !== "zh",
   });
+
+  if (t) {
+    if (diffMs < 0) return `${dateStr} ${timeStr} ${t.formatDeadline.passed}`;
+    if (diffDays < 1) return `${dateStr} ${timeStr}（${diffHours}${t.formatDeadline.hoursFromNow}`;
+    const remHours = diffHours % 24;
+    return `${dateStr} ${timeStr}（${diffDays}${t.formatDeadline.daysHoursFromNow.replace("{hours}", String(remHours))}`;
+  }
 
   if (diffMs < 0) return `${dateStr} ${timeStr} (passed)`;
   if (diffDays < 1) return `${dateStr} ${timeStr} (${diffHours}h from now)`;

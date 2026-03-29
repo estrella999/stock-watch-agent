@@ -7,7 +7,7 @@ export default function TickerChip({ ticker, onClick }: TickerChipProps) {
   return (
     <button
       onClick={() => onClick(ticker)}
-      className="px-3 py-1.5 rounded-lg text-sm font-medium bg-surface-overlay border border-surface-border text-slate-300 hover:text-white hover:border-accent/50 hover:bg-accent/10 transition-colors"
+      className="px-3 py-1.5 rounded-lg text-sm font-medium bg-[var(--color-surface-overlay)] border border-[var(--color-border)] text-[var(--color-text)] hover:text-[var(--color-text)] hover:border-[var(--color-primary)]/50 hover:bg-[var(--color-primary)]/10 transition-colors"
     >
       {ticker}
     </button>
