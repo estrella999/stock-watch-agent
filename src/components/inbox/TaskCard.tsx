@@ -5,6 +5,8 @@ import { useState } from "react";
 import { useLocale } from "@/i18n/context";
 import { translateWhyItMatters, translateBriefThesis } from "@/i18n/contentZh";
 import { useInvestorContext } from "@/hooks/useInvestorContext";
+import { usePortfolio } from "@/hooks/usePortfolio";
+import { useWatchlist } from "@/hooks/useWatchlist";
 
 interface TaskCardProps {
   task: {
@@ -52,7 +54,11 @@ export default function TaskCard({ task, onAction, missionName }: TaskCardProps)
   const [acting, setActing] = useState<string | null>(null);
   const { t, locale } = useLocale();
   const { context: investorContext } = useInvestorContext();
+  const portfolio = usePortfolio();
+  const watchlist = useWatchlist();
   const isZh = locale === "zh";
+  const inPortfolio = portfolio.has(task.ticker);
+  const inWatchlist = watchlist.has(task.ticker);
 
   const dataSourceLabels: Record<string, { label: string; className: string }> = {
     live: { label: t.common.liveData, className: "text-risk-low" },
@@ -104,6 +110,15 @@ export default function TaskCard({ task, onAction, missionName }: TaskCardProps)
           >
             {task.ticker}
           </button>
+          {inPortfolio && (
+            <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-[var(--color-primary)]/10 text-[var(--color-primary)] border border-[var(--color-primary)]/20 inline-flex items-center gap-0.5" title={isZh ? "在你的持仓中" : "In your portfolio"}>
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+              {isZh ? "持仓" : "Held"}
+            </span>
+          )}
+          {!inPortfolio && inWatchlist && (
+            <span className="text-[10px] text-yellow-500" title={isZh ? "在你的关注列表中" : "On your watchlist"}>★</span>
+          )}
           <span className={`px-2 py-0.5 rounded text-[10px] font-medium border ${attention.className}`}>
             {attention.text}
           </span>

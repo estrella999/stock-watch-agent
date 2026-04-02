@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import MissionCreateForm from "@/components/mission/MissionCreateForm";
 import { useLocale } from "@/i18n/context";
@@ -241,8 +241,6 @@ function MissionCard({ mission, isRunning, runResult, onRun, onRefresh }: Missio
   const { t } = useLocale();
   const [stepIndex, setStepIndex] = useState(-1);
   const [toast, setToast] = useState<{ type: "success" | "error"; msg: string } | null>(null);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
   const statusColor = mission.status === "active" ? "text-risk-low" : "text-[var(--color-text-muted)]";
   const lastRun = mission.last_run;
 
@@ -254,18 +252,6 @@ function MissionCard({ mission, isRunning, runResult, onRun, onRefresh }: Missio
     t.missions.stepAudit,
     t.missions.stepWrite,
   ];
-
-  // Close dropdown on outside click
-  useEffect(() => {
-    if (!menuOpen) return;
-    const handler = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        setMenuOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
-  }, [menuOpen]);
 
   // Simulate step progression while API is running
   useEffect(() => {
@@ -297,7 +283,6 @@ function MissionCard({ mission, isRunning, runResult, onRun, onRefresh }: Missio
   }, [runResult]);
 
   const handlePauseResume = async () => {
-    setMenuOpen(false);
     const newStatus = mission.status === "active" ? "paused" : "active";
     try {
       const res = await fetch(`/api/missions/${mission.id}`, {
@@ -312,7 +297,6 @@ function MissionCard({ mission, isRunning, runResult, onRun, onRefresh }: Missio
   };
 
   const handleDelete = async () => {
-    setMenuOpen(false);
     if (!confirm(t.missions.deleteConfirm)) return;
     try {
       const res = await fetch(`/api/missions/${mission.id}`, { method: "DELETE" });
@@ -421,48 +405,40 @@ function MissionCard({ mission, isRunning, runResult, onRun, onRefresh }: Missio
       )}
 
       {/* Block 4: Actions */}
-      <div className="flex items-center justify-between mt-3 pt-2.5 border-t border-[var(--color-border)]">
-        <div className="flex items-center gap-2">
-          <button
-            onClick={onRun}
-            disabled={isRunning || mission.status !== "active"}
-            className="shrink-0 px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed bg-[var(--color-surface-overlay)] border-[var(--color-border)] text-[var(--color-text)] hover:text-[var(--color-text)] hover:border-[var(--color-primary)]/30"
-          >
-            {isRunning ? t.missions.running : t.missions.runNow}
-          </button>
-          <Link
-            href="/inbox/"
-            className="text-[10px] text-[var(--color-primary)] hover:underline"
-          >
-            {t.missions.viewInboxAlerts} →
-          </Link>
-        </div>
-
-        {/* "..." dropdown */}
-        <div className="relative" ref={menuRef}>
-          <button
-            onClick={() => setMenuOpen(!menuOpen)}
-            className="px-2 py-1 text-xs text-[var(--color-text-muted)] hover:text-[var(--color-text)] transition-colors rounded"
-          >
-            ···
-          </button>
-          {menuOpen && (
-            <div className="absolute right-0 top-full mt-1 z-10 min-w-[140px] rounded-lg bg-[var(--color-surface)] border border-[var(--color-border)] shadow-lg py-1">
-              <button
-                onClick={handlePauseResume}
-                className="w-full text-left px-3 py-1.5 text-xs text-[var(--color-text)] hover:bg-[var(--color-surface-overlay)] transition-colors"
-              >
-                {mission.status === "active" ? t.missions.pauseMission : t.missions.resumeMission}
-              </button>
-              <button
-                onClick={handleDelete}
-                className="w-full text-left px-3 py-1.5 text-xs text-risk-high hover:bg-[var(--color-surface-overlay)] transition-colors"
-              >
-                {t.missions.deleteMission}
-              </button>
-            </div>
-          )}
-        </div>
+      <div className="mt-3 pt-3 border-t border-[var(--color-border)] flex flex-wrap items-center gap-2">
+        <button
+          onClick={onRun}
+          disabled={isRunning || mission.status !== "active"}
+          className="px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white flex items-center gap-1.5"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          {isRunning ? t.missions.running : t.missions.runNow}
+        </button>
+        <Link
+          href="/inbox/"
+          className="px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 border bg-[var(--color-surface-overlay)] text-[var(--color-text-muted)] border-[var(--color-border)] hover:border-[var(--color-primary)]/40 hover:text-[var(--color-primary)]"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+          {t.missions.viewInboxAlerts}
+        </Link>
+        <button
+          onClick={handlePauseResume}
+          className="px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 border bg-[var(--color-surface-overlay)] text-[var(--color-text-muted)] border-[var(--color-border)] hover:border-[var(--color-primary)]/40 hover:text-[var(--color-primary)]"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            {mission.status === "active"
+              ? <><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></>
+              : <polygon points="5 3 19 12 5 21 5 3"/>}
+          </svg>
+          {mission.status === "active" ? t.missions.pauseMission : t.missions.resumeMission}
+        </button>
+        <button
+          onClick={handleDelete}
+          className="px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 border bg-[var(--color-surface-overlay)] text-[var(--color-text-muted)] border-[var(--color-border)] hover:border-risk-high/40 hover:text-risk-high"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          {t.missions.deleteMission}
+        </button>
       </div>
     </div>
   );

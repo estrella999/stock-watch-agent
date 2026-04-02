@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
+import { createPortal } from "react-dom";
 
 interface InfoTooltipProps {
   text: string;
@@ -8,22 +9,43 @@ interface InfoTooltipProps {
 
 export default function InfoTooltip({ text }: InfoTooltipProps) {
   const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
+  const btnRef = useRef<HTMLButtonElement>(null);
+  const tooltipRef = useRef<HTMLDivElement>(null);
+  const wrapperRef = useRef<HTMLSpanElement>(null);
+  const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
+
+  const updatePosition = useCallback(() => {
+    if (!btnRef.current) return;
+    const rect = btnRef.current.getBoundingClientRect();
+    const tooltipW = 260;
+    // Try above the button
+    let top = rect.top - 8;
+    let left = rect.left + rect.width / 2 - tooltipW / 2;
+    // Clamp horizontal
+    if (left < 8) left = 8;
+    if (left + tooltipW > window.innerWidth - 8) left = window.innerWidth - 8 - tooltipW;
+    setPos({ top, left });
+  }, []);
 
   useEffect(() => {
     if (!open) return;
+    updatePosition();
     const handleClickOutside = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) {
+      if (
+        wrapperRef.current && !wrapperRef.current.contains(e.target as Node) &&
+        tooltipRef.current && !tooltipRef.current.contains(e.target as Node)
+      ) {
         setOpen(false);
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [open]);
+  }, [open, updatePosition]);
 
   return (
-    <span className="relative inline-flex" ref={ref}>
+    <span className="relative inline-flex" ref={wrapperRef}>
       <button
+        ref={btnRef}
         type="button"
         onClick={(e) => {
           e.stopPropagation();
@@ -36,11 +58,17 @@ export default function InfoTooltip({ text }: InfoTooltipProps) {
       >
         ?
       </button>
-      {open && (
-        <span className="absolute z-50 bottom-full left-1/2 -translate-x-1/2 mb-1.5 w-56 px-3 py-2 rounded-lg bg-[var(--color-surface-overlay)] border border-[var(--color-border)] text-xs text-[var(--color-text)] leading-relaxed shadow-lg pointer-events-none">
+      {open && pos && typeof document !== "undefined" && createPortal(
+        <div
+          ref={tooltipRef}
+          style={{ position: "fixed", top: pos.top, left: pos.left, width: 260, transform: "translateY(-100%)" }}
+          className="z-[9999] px-3 py-2.5 rounded-lg bg-[var(--color-surface-overlay)] border border-[var(--color-border)] text-xs text-[var(--color-text)] leading-relaxed shadow-xl whitespace-pre-line"
+          onMouseEnter={() => setOpen(true)}
+          onMouseLeave={() => setOpen(false)}
+        >
           {text}
-          <span className="absolute top-full left-1/2 -translate-x-1/2 w-2 h-2 rotate-45 bg-[var(--color-surface-overlay)] border-r border-b border-[var(--color-border)] -mt-1" />
-        </span>
+        </div>,
+        document.body
       )}
     </span>
   );

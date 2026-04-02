@@ -23,6 +23,7 @@ interface TaskContext {
 
 interface TaskContextBannerProps {
   taskId: string;
+  onTaskLoaded?: (task: TaskContext) => void;
 }
 
 const priorityColors: Record<string, string> = {
@@ -38,7 +39,15 @@ const priorityColors: Record<string, string> = {
  *
  * If taskId is invalid or fetch fails, the banner silently doesn't render.
  */
-export default function TaskContextBanner({ taskId }: TaskContextBannerProps) {
+/** Map trigger_reason to the accordion section ID the user should look at */
+function triggerToSection(trigger: string): string {
+  if (trigger.includes("news") || trigger.includes("bearish") || trigger.includes("event") || trigger.includes("earnings")) {
+    return "research";
+  }
+  return "overview";
+}
+
+export default function TaskContextBanner({ taskId, onTaskLoaded }: TaskContextBannerProps) {
   const router = useRouter();
   const { t, locale } = useLocale();
   const isZh = locale === "zh";
@@ -55,6 +64,7 @@ export default function TaskContextBanner({ taskId }: TaskContextBannerProps) {
         if (!res.ok) return;
         const data = await res.json();
         setTask(data.task);
+        onTaskLoaded?.(data.task);
       } catch {
         // Silently fail — banner just doesn't render
       } finally {
@@ -62,7 +72,7 @@ export default function TaskContextBanner({ taskId }: TaskContextBannerProps) {
       }
     }
     fetchTask();
-  }, [taskId]);
+  }, [taskId, onTaskLoaded]);
 
   const handleAction = useCallback(async (action: "snooze" | "dismiss") => {
     if (!task) return;
@@ -135,6 +145,20 @@ export default function TaskContextBanner({ taskId }: TaskContextBannerProps) {
       {/* Content */}
       <p className="text-sm text-[var(--color-text)] leading-relaxed">{isZh ? translateWhatChanged(task.what_changed) : task.what_changed}</p>
       <p className="text-xs text-[var(--color-text-muted)] mt-1">{isZh ? translateWhyItMatters(task.why_it_matters) : task.why_it_matters}</p>
+
+      {/* Jump to relevant section */}
+      <button
+        onClick={() => {
+          const sectionId = triggerToSection(task.trigger_reason);
+          const el = document.getElementById(`section-${sectionId}`);
+          if (el) {
+            el.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        }}
+        className="mt-2.5 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--color-primary)]/10 text-[var(--color-primary)] border border-[var(--color-primary)]/20 hover:bg-[var(--color-primary)]/20 transition-colors"
+      >
+        {isZh ? "↓ 看详细分析" : "↓ See detailed analysis"}
+      </button>
 
       {/* Mission link */}
       {task.mission_name && (

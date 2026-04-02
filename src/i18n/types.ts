@@ -373,6 +373,9 @@ export interface Translations {
     setAlert: string;
     updated: string;
     runningAgents: string;
+    analyzingTitle: string;
+    analyzingProgress: string;
+    analyzingCurrentStep: string;
     // TL;DR card
     tldrHighRising: string;
     tldrHighStable: string;
@@ -389,6 +392,7 @@ export interface Translations {
     ctaSetAlert: string;
     // Accordion sections
     sectionOverview: string;
+    sectionBrief: string;
     sectionResearch: string;
     sectionResearchPreview: string;
     sectionQuant: string;
@@ -441,12 +445,19 @@ export interface Translations {
   // Risk Module
   riskModule: {
     title: string;
+    dataWindow: string;
+    keyMetrics: string;
     volatility1Y: string;
+    volatility1YTip: string;
     maxDrawdown1Y: string;
+    maxDrawdown1YTip: string;
     volShift: string;
+    volShiftTip: string;
     negNews7d: string;
+    negNews7dTip: string;
     riskScore: string;
     abnormalMove: string;
+    abnormalMoveTip: string;
     scoreFactorVol: string;
     scoreFactorDrawdown: string;
     scoreFactorNews: string;
@@ -627,6 +638,11 @@ export interface Translations {
     comparing: string;
     comparison: string;
     addStocks: string;
+    emptyHint: string;
+    groupFundamentals: string;
+    groupPerformance: string;
+    groupRisk: string;
+    groupNews: string;
     metric: string;
     sectorRow: string;
     priceRow: string;

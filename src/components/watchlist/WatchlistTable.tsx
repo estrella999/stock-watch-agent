@@ -174,7 +174,7 @@ export default function WatchlistTable({
                       <TrendBadge trend={item.risk_trend} />
                     </td>
                     <td className="py-3 pr-4 max-w-[200px] hidden lg:table-cell">
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2" title={item.top_news_title}>
                         <span className="text-xs text-[var(--color-text-muted)] truncate">
                           {item.top_news_title}
                         </span>

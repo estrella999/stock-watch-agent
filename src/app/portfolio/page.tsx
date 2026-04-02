@@ -88,20 +88,20 @@ export default function PortfolioPage() {
         loadingMessage={t.portfolioPage.loadingMessage}
       >
         <div className="flex flex-col gap-5">
-          {/* Portfolio summary sentence */}
+          {/* Portfolio summary — link to inbox for attention items */}
           {state === "success" && (
-            <div className="rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] p-4">
+            <div className="rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] p-4 flex items-center justify-between">
               <p className="text-sm text-[var(--color-text)]">
                 {stressItems.length === 0
                   ? t.portfolioSummary.allSteady
                   : t.portfolioSummary.someNeedAttention.replace("{count}", String(stressItems.length))}
               </p>
+              {stressItems.length > 0 && (
+                <Link href="/inbox/" className="shrink-0 px-3 py-1.5 text-xs rounded-lg bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)] transition-colors font-medium">
+                  {t.portfolioSummary.ctaInbox}
+                </Link>
+              )}
             </div>
-          )}
-
-          {/* Needs Attention Now — stress panel (only when there are items) */}
-          {stressItems.length > 0 && (
-            <MarketStressPanel items={stressItems} variant="full" investorContext={investorContext} />
           )}
 
           {/* Summary cards */}
@@ -169,13 +169,10 @@ export default function PortfolioPage() {
             ]}
           />
 
-          {/* Holdings table — exclude stress tickers to avoid duplication */}
-          <SectionCard title={stressItems.length > 0 ? t.portfolioPage.otherHoldings : t.portfolioPage.holdingsTitle}>
+          {/* Holdings table */}
+          <SectionCard title={t.portfolioPage.holdingsTitle}>
             <PortfolioTable
-              holdings={(() => {
-                const stressTickers = new Set(stressItems.map(i => i.ticker));
-                return holdings.filter(h => !stressTickers.has(h.ticker));
-              })()}
+              holdings={holdings}
               onRemove={portfolio.remove}
               onRowClick={(ticker) => router.push(`/stock/${ticker}`)}
             />

@@ -103,16 +103,18 @@ export default function ResearchBriefCard({
         </div>
       )}
 
-      {/* Collapsible detail sections */}
+      {/* Collapsible detail: Risks vs Catalysts — side by side */}
       {expanded && (
-        <div className="flex flex-col gap-4 animate-fade-in">
-          {/* Risks — show top 1 for calm stocks, all for others */}
-          {brief.risks.length > 0 && (
-            <div>
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-risk-high/70 block mb-2">
-                {isCalm ? t.researchBrief.topRisk : `${t.researchBrief.risks} (${brief.risks.length})`}
-              </span>
-              <div className="flex flex-col gap-2">
+        <div className="animate-fade-in">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+            {/* Left: Risks */}
+            <div className="rounded-xl border border-risk-high/20 overflow-hidden">
+              <div className="px-3 py-1.5 bg-risk-high/5 border-b border-risk-high/10">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-risk-high">
+                  {t.researchBrief.risks} ({(isCalm ? brief.risks.slice(0, 1) : brief.risks).length})
+                </span>
+              </div>
+              <div className="p-3 flex flex-col gap-2">
                 {(isCalm ? brief.risks.slice(0, 1) : brief.risks).map((risk, i) => (
                   <EvidenceBlock
                     key={i}
@@ -121,17 +123,20 @@ export default function ResearchBriefCard({
                     confidence={risk.confidence}
                   />
                 ))}
+                {brief.risks.length === 0 && (
+                  <p className="text-xs text-[var(--color-text-muted)]">—</p>
+                )}
               </div>
             </div>
-          )}
 
-          {/* Catalysts — show top 1 for calm stocks, all for others */}
-          {brief.catalysts.length > 0 && (
-            <div>
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-risk-low/70 block mb-2">
-                {isCalm ? t.researchBrief.topCatalyst : `${t.researchBrief.catalysts} (${brief.catalysts.length})`}
-              </span>
-              <div className="flex flex-col gap-2">
+            {/* Right: Catalysts */}
+            <div className="rounded-xl border border-risk-low/20 overflow-hidden">
+              <div className="px-3 py-1.5 bg-risk-low/5 border-b border-risk-low/10">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-risk-low">
+                  {t.researchBrief.catalysts} ({(isCalm ? brief.catalysts.slice(0, 1) : brief.catalysts).length})
+                </span>
+              </div>
+              <div className="p-3 flex flex-col gap-2">
                 {(isCalm ? brief.catalysts.slice(0, 1) : brief.catalysts).map((cat, i) => (
                   <EvidenceBlock
                     key={i}
@@ -140,9 +145,12 @@ export default function ResearchBriefCard({
                     confidence={cat.confidence}
                   />
                 ))}
+                {brief.catalysts.length === 0 && (
+                  <p className="text-xs text-[var(--color-text-muted)]">—</p>
+                )}
               </div>
             </div>
-          )}
+          </div>
 
           {/* Human review flag */}
           {brief.human_review_suggested && (

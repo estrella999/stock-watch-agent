@@ -7,8 +7,10 @@ import SearchInput from "@/components/shared/SearchInput";
 import TickerChip from "@/components/shared/TickerChip";
 import RiskBadge from "@/components/badges/RiskBadge";
 import RiskScoreLabel from "@/components/shared/RiskScoreLabel";
+import InfoTooltip from "@/components/shared/InfoTooltip";
 import { getComputedRiskProfile, getQuote, getSupportedTickers } from "@/services/overviewService";
 import { useWatchlist } from "@/hooks/useWatchlist";
+import { usePortfolio } from "@/hooks/usePortfolio";
 import { useToast } from "@/components/shared/Toast";
 import { useLocale } from "@/i18n/context";
 import { tSector, tTheme } from "@/i18n/helpers";
@@ -112,8 +114,9 @@ function renderWhyTodayLine(task: InboxTask, t: Translations): string {
 
 export default function HomePage() {
   const router = useRouter();
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const watchlist = useWatchlist();
+  const portfolio = usePortfolio();
   const { toast } = useToast();
   const [recentTickers, setRecentTickers] = useState<string[]>([]);
   const [searchError, setSearchError] = useState<string | null>(null);
@@ -236,15 +239,29 @@ export default function HomePage() {
         )}
       </div>
 
-      {!searchError && (
-        <div className="flex flex-col items-center gap-2">
-          <span className="text-xs text-[var(--color-text-muted)] uppercase tracking-wider">
-            {t.home.tryExample}
-          </span>
-          <div className="flex flex-wrap justify-center gap-2">
-            {EXAMPLE_TICKERS.map((tk) => (
-              <TickerChip key={tk} ticker={tk} onClick={navigate} />
-            ))}
+      {/* Recently Viewed — right below search */}
+      {recentTickers.length >= 2 && (
+        <div className="w-full">
+          <h2 className="text-xs text-[var(--color-text-muted)] uppercase tracking-wider mb-2">
+            {t.home.recentlyViewed}
+          </h2>
+          <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-thin">
+            {recentTickers.map((ticker) => {
+              const quote = getQuote(ticker);
+              const risk = getComputedRiskProfile(ticker);
+              if (!quote) return null;
+              return (
+                <button
+                  key={ticker}
+                  onClick={() => navigate(ticker)}
+                  className="shrink-0 flex items-center gap-2 px-3 py-2 rounded-lg bg-[var(--color-surface)] border border-[var(--color-border)] hover:border-[var(--color-primary)]/30 transition-colors"
+                >
+                  <span className="text-xs font-semibold text-[var(--color-text)]">{quote.ticker}</span>
+                  <span className="text-xs text-[var(--color-text-muted)]">${quote.current_price.toFixed(2)}</span>
+                  {risk && <RiskBadge level={risk.risk_level} compact />}
+                </button>
+              );
+            })}
           </div>
         </div>
       )}
@@ -252,8 +269,9 @@ export default function HomePage() {
       {/* ── Today's Priorities (PRD §2) ── */}
       {loaded && topPriorities.length > 0 && (
         <div className="w-full space-y-3">
-          <h2 className="text-xs text-[var(--color-text-muted)] uppercase tracking-wider">
+          <h2 className="text-xs text-[var(--color-text-muted)] uppercase tracking-wider flex items-center gap-1.5">
             {t.home.todaysPriorities}
+            <InfoTooltip text={t.missions.homeMonitoringNote} />
           </h2>
           <div className="space-y-2">
             {topPriorities.map((task) => (
@@ -269,6 +287,14 @@ export default function HomePage() {
                 <div className="flex items-center justify-between mb-1.5">
                   <div className="flex items-center gap-2">
                     <span className="text-sm font-bold text-[var(--color-text)]">{task.ticker}</span>
+                    {portfolio.has(task.ticker) ? (
+                      <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-[var(--color-primary)]/10 text-[var(--color-primary)] border border-[var(--color-primary)]/20 inline-flex items-center gap-0.5" title={locale === "zh" ? "在你的持仓中" : "In your portfolio"}>
+                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                        {locale === "zh" ? "持仓" : "Held"}
+                      </span>
+                    ) : watchlist.has(task.ticker) ? (
+                      <span className="text-[10px] text-yellow-500" title={locale === "zh" ? "在你的关注列表中" : "On your watchlist"}>★</span>
+                    ) : null}
                     {task.risk_level && <RiskBadge level={task.risk_level as any} compact />}
                     {task.risk_score != null && (
                       <RiskScoreLabel score={task.risk_score} size="sm" />
@@ -299,12 +325,7 @@ export default function HomePage() {
         </div>
       )}
 
-      {/* Monitoring note */}
-      {loaded && topPriorities.length > 0 && (
-        <p className="text-[10px] text-[var(--color-text-muted)] text-center -mt-2">
-          {t.missions.homeMonitoringNote}
-        </p>
-      )}
+      {/* Monitoring note — now in todaysPriorities tooltip */}
 
       {/* Empty state */}
       {loaded && topPriorities.length === 0 && (
@@ -409,36 +430,7 @@ export default function HomePage() {
         </div>
       </div>
 
-      {/* ── Recently Viewed ── */}
-      {recentTickers.length >= 2 && (
-        <div className="w-full">
-          <h2 className="text-xs text-[var(--color-text-muted)] uppercase tracking-wider mb-2">
-            {t.home.recentlyViewed}
-          </h2>
-          <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-thin">
-            {recentTickers.map((ticker) => {
-              const quote = getQuote(ticker);
-              const risk = getComputedRiskProfile(ticker);
-              if (!quote) return null;
-              return (
-                <button
-                  key={ticker}
-                  onClick={() => navigate(ticker)}
-                  className="shrink-0 flex items-center gap-2 px-3 py-2 rounded-lg bg-[var(--color-surface)] border border-[var(--color-border)] hover:border-[var(--color-primary)]/30 transition-colors"
-                >
-                  <span className="text-xs font-semibold text-[var(--color-text)]">
-                    {quote.ticker}
-                  </span>
-                  <span className="text-xs text-[var(--color-text-muted)]">
-                    ${quote.current_price.toFixed(2)}
-                  </span>
-                  {risk && <RiskBadge level={risk.risk_level} compact />}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
+      {/* Recently viewed moved above (below search) */}
     </div>
     </>
   );

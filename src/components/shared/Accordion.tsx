@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 interface AccordionSection {
   id: string;
@@ -11,12 +11,37 @@ interface AccordionSection {
 
 interface AccordionProps {
   sections: AccordionSection[];
+  /** Additional section IDs to force open (e.g. from inbox navigation) */
+  forceOpenIds?: string[];
+  /** Section ID to highlight with a pulse animation */
+  highlightId?: string;
 }
 
-export default function Accordion({ sections }: AccordionProps) {
+export default function Accordion({ sections, forceOpenIds, highlightId }: AccordionProps) {
   const [openIds, setOpenIds] = useState<Set<string>>(
-    new Set(sections.filter((s) => s.defaultOpen).map((s) => s.id))
+    new Set([
+      ...sections.filter((s) => s.defaultOpen).map((s) => s.id),
+      ...(forceOpenIds ?? []),
+    ])
   );
+  const [pulsing, setPulsing] = useState<string | null>(highlightId ?? null);
+
+  // When forceOpenIds changes, merge them in
+  useEffect(() => {
+    if (!forceOpenIds?.length) return;
+    setOpenIds((prev) => {
+      const next = new Set(prev);
+      forceOpenIds.forEach((id) => next.add(id));
+      return next;
+    });
+  }, [forceOpenIds]);
+
+  // Clear pulse after animation
+  useEffect(() => {
+    if (!pulsing) return;
+    const timer = setTimeout(() => setPulsing(null), 2500);
+    return () => clearTimeout(timer);
+  }, [pulsing]);
 
   const toggle = (id: string) => {
     setOpenIds((prev) => {
@@ -34,10 +59,16 @@ export default function Accordion({ sections }: AccordionProps) {
     <div className="flex flex-col gap-2">
       {sections.map((section) => {
         const isOpen = openIds.has(section.id);
+        const isPulsing = pulsing === section.id;
         return (
           <div
             key={section.id}
-            className="rounded-xl border border-[var(--color-border)] overflow-hidden"
+            id={`section-${section.id}`}
+            className={`rounded-xl border overflow-hidden transition-all duration-500 ${
+              isPulsing
+                ? "border-[var(--color-primary)] ring-2 ring-[var(--color-primary)]/20"
+                : "border-[var(--color-border)]"
+            }`}
           >
             <button
               onClick={() => toggle(section.id)}

@@ -52,6 +52,7 @@ export default function StockDetailClient() {
   const tDerivedFacts = useTranslateDerivedFacts(data?.derived_facts);
   const [sparkline, setSparkline] = useState<number[]>([]);
   const [alertOpen, setAlertOpen] = useState(false);
+  const [taskSectionTarget, setTaskSectionTarget] = useState<string | null>(null);
 
   useEffect(() => {
     if (!ticker) return;
@@ -71,13 +72,40 @@ export default function StockDetailClient() {
   }, [ticker]);
 
   if (state === "loading" && agents.length > 0) {
+    const completedCount = agents.filter(a => a.status === "success" || a.status === "error").length;
+    const runningAgent = agents.find(a => a.status === "running");
+    const agentLabelKey: Record<string, keyof typeof t.agentPanel> = {
+      orchestrator: "orchestratorLabel",
+      financial: "financialLabel",
+      news: "newsLabel",
+      quant: "quantLabel",
+      risk_engine: "riskEngineLabel",
+      alert_evaluator: "alertEvalLabel",
+    };
+    const runningLabel = runningAgent
+      ? (t.agentPanel[agentLabelKey[runningAgent.agent]] ?? runningAgent.agent)
+      : "";
+
     return (
-      <div className="max-w-4xl mx-auto flex flex-col items-center gap-3 py-10">
-        <h1 className="text-xl font-bold text-[var(--color-text)]">{ticker}</h1>
-        <div className="w-8 h-8 border-2 border-[var(--color-primary)] border-t-transparent rounded-full animate-spin" />
-        <p className="text-sm text-[var(--color-text-muted)]">
-          {t.stock.runningAgents} {ticker}...
-        </p>
+      <div className="max-w-4xl mx-auto flex flex-col gap-4 py-6">
+        {/* Header */}
+        <div className="flex items-center gap-3">
+          <div className="w-6 h-6 border-2 border-[var(--color-primary)] border-t-transparent rounded-full animate-spin shrink-0" />
+          <div>
+            <h1 className="text-lg font-bold text-[var(--color-text)]">
+              {t.stock.analyzingTitle.replace("{ticker}", ticker)}
+            </h1>
+            <p className="text-xs text-[var(--color-text-muted)]">
+              {t.stock.analyzingProgress
+                .replace("{done}", String(completedCount))
+                .replace("{total}", String(agents.length))}
+              {runningLabel && ` · ${t.stock.analyzingCurrentStep.replace("{step}", runningLabel as string)}`}
+            </p>
+          </div>
+        </div>
+
+        {/* Live agent pipeline */}
+        <AgentStatusPanel agents={agents} defaultOpen={true} />
       </div>
     );
   }
@@ -86,11 +114,24 @@ export default function StockDetailClient() {
     <div className="max-w-4xl mx-auto">
       <button
         onClick={() => router.back()}
-        className="mb-2 text-xs text-[var(--color-text-muted)] hover:text-[var(--color-text)] transition-colors flex items-center gap-1"
+        className="mb-3 px-2.5 py-1 rounded-lg text-xs font-medium text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-overlay)] transition-all flex items-center gap-1.5"
       >
-        ← {t.common.back}
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        {t.common.back}
       </button>
-      {taskId && <TaskContextBanner taskId={taskId} />}
+      {taskId && (
+        <TaskContextBanner
+          taskId={taskId}
+          onTaskLoaded={(task) => {
+            const tr = task.trigger_reason ?? "";
+            if (tr.includes("news") || tr.includes("bearish") || tr.includes("event") || tr.includes("earnings")) {
+              setTaskSectionTarget("research");
+            } else {
+              setTaskSectionTarget("overview");
+            }
+          }}
+        />
+      )}
 
       <StateWrapper
         state={state}
@@ -133,24 +174,19 @@ export default function StockDetailClient() {
               whatChanged={tWhatChanged?.summary}
             />
 
-            {/* Source-aware CTA */}
-            <div className="flex items-center gap-3">
-              {taskId ? (
+            {/* Source-aware CTA — only show inbox link when coming from a task */}
+            {taskId && (
+              <div className="flex items-center gap-3">
                 <Link href="/inbox/" className="text-xs text-[var(--color-primary)] hover:underline">
                   {t.stock.ctaBackToInbox}
                 </Link>
-              ) : (
-                <button
-                  onClick={() => setAlertOpen(true)}
-                  className="text-xs text-[var(--color-primary)] hover:underline"
-                >
-                  {t.stock.ctaSetAlert}
-                </button>
-              )}
-            </div>
+              </div>
+            )}
 
             {/* ── Accordion sections ── */}
             <Accordion
+              forceOpenIds={taskSectionTarget ? [taskSectionTarget] : undefined}
+              highlightId={taskSectionTarget ?? undefined}
               sections={[
                 {
                   id: "overview",
@@ -158,54 +194,39 @@ export default function StockDetailClient() {
                   defaultOpen: true,
                   children: (
                     <>
-                      <ScoreContextBlock
+                      <RiskModule
                         risk={tRisk}
                         eventState={data.event_monitoring}
-                      />
-                      <RiskModule risk={tRisk} />
-                      <RiskTrendModule
-                        risk={tRisk}
                         sparklineData={sparkline}
                         derivedFacts={tDerivedFacts}
                       />
-                      <RiskProtocolCard
-                        protocol={tProtocol}
-                        riskLevel={data.risk.risk_level}
-                        riskScore={data.risk.risk_score}
-                        sector={data.quote.sector}
-                        investorContext={investorContext}
-                      />
+                      {tSignals.length > 0 && <TimeSensitiveSignals signals={tSignals} />}
                     </>
                   ),
                 },
+                ...(tBrief ? [{
+                  id: "brief",
+                  title: t.stock.sectionBrief,
+                  defaultOpen: true,
+                  children: (
+                    <ResearchBriefCard
+                      brief={tBrief}
+                      riskLevel={data.risk.risk_level}
+                      protocol={data.risk_protocol.protocol}
+                      investorContext={investorContext}
+                      sector={data.quote.sector}
+                      source={data.research_brief_source}
+                    />
+                  ),
+                }] : []),
                 {
                   id: "research",
-                  title: tBrief || tNews.length > 0
-                    ? `${t.stock.sectionResearch}（${t.stock.sectionResearchPreview.replace("{briefCount}", tBrief ? "1" : "0").replace("{newsCount}", String(tNews.length))}）`
+                  title: tNews.length > 0
+                    ? `${t.stock.sectionResearch}（${tNews.length} 条）`
                     : t.stock.sectionResearch,
+                  defaultOpen: true,
                   children: (
-                    <>
-                      {tBrief && (
-                        <ResearchBriefCard
-                          brief={tBrief}
-                          riskLevel={data.risk.risk_level}
-                          protocol={data.risk_protocol.protocol}
-                          investorContext={investorContext}
-                          sector={data.quote.sector}
-                          source={data.research_brief_source}
-                        />
-                      )}
-                      <WhatChangedCard data={tWhatChanged} />
-                      <TimeSensitiveSignals signals={tSignals} />
-                      <PrioritizedNewsList items={tNews} />
-                    </>
-                  ),
-                },
-                {
-                  id: "pipeline",
-                  title: t.stock.sectionPipeline,
-                  children: (
-                    <AgentStatusPanel agents={data.agents} />
+                    <PrioritizedNewsList items={tNews} />
                   ),
                 },
               ]}
