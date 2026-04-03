@@ -32,6 +32,10 @@ export interface MissionRow {
   status: "active" | "paused";
   created_at: string;
   updated_at: string;
+  // v1.3+ monitor fields (coexist with trigger_types for migration)
+  signals?: import("@/types").MonitorSignal[];
+  thresholds?: import("@/types").MonitorThreshold[];
+  profile?: import("@/types").MonitorProfile;
 }
 
 export interface PipelineRunRow {
@@ -154,6 +158,24 @@ function loadStore(): StoreData {
   if (!s.pipeline_runs) s.pipeline_runs = [];
   if (!s.inbox_tasks) s.inbox_tasks = [];
   if (!s.data_snapshots) s.data_snapshots = [];
+
+  // Migrate old missions to monitor format (v1.3)
+  let migrated = false;
+  for (const m of s.missions) {
+    if (!m.signals) {
+      const triggerToSignal: Record<string, string> = {
+        risk_up: "risk_up", risk_change: "risk_up",
+        event_window: "event_window", any_change: "any_change",
+      };
+      m.signals = (m.trigger_types ?? [])
+        .map((t: string) => ({ type: triggerToSignal[t] ?? t }))
+        .filter((s: { type: string }) => ["risk_up", "event_window", "abnormal_volatility", "any_change"].includes(s.type)) as MissionRow["signals"];
+      m.thresholds = m.thresholds ?? [];
+      m.profile = m.profile ?? "custom";
+      migrated = true;
+    }
+  }
+  if (migrated) flush();
 
   return s;
 }

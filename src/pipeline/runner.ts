@@ -105,7 +105,7 @@ export async function runPipeline(
   try {
     // ── Step 1: Monitoring Job ────────────────────────────────
     console.log(`[Pipeline] Running monitoring job for ${tickers.length} ticker(s)...`);
-    const monResult = await runMonitoringJob(tickers, mission.trigger_types);
+    const monResult = await runMonitoringJob(tickers, mission.trigger_types, mission.thresholds ?? undefined);
 
     let tasksCreated = 0;
     let tasksUpdated = 0;

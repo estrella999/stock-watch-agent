@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import type { AlertRuleType } from "@/types";
 import { useLocale } from "@/i18n/context";
+import MissionCreateForm from "@/components/mission/MissionCreateForm";
 
 interface SetAlertDrawerProps {
   ticker: string;
@@ -10,66 +10,60 @@ interface SetAlertDrawerProps {
   onClose: () => void;
 }
 
-const RULE_TYPE_HAS_THRESHOLD: Record<AlertRuleType, boolean> = {
-  risk_high: false,
-  risk_rising: false,
-  daily_drop: true,
-  bearish_news_count: true,
-  high_importance_bearish_news: false,
-};
-
-const ALERTS_KEY = "swa-alert-rules";
+interface ExistingMonitor {
+  id: string;
+  name: string;
+  scope_tickers: string[];
+}
 
 export default function SetAlertDrawer({ ticker, open, onClose }: SetAlertDrawerProps) {
-  const { t } = useLocale();
-
-  const RULE_TYPE_OPTIONS: { value: AlertRuleType; label: string; hasThreshold: boolean }[] = [
-    { value: "risk_high", label: t.alertDrawer.riskHigh, hasThreshold: false },
-    { value: "risk_rising", label: t.alertDrawer.riskRising, hasThreshold: false },
-    { value: "daily_drop", label: t.alertDrawer.dailyDrop, hasThreshold: true },
-    { value: "bearish_news_count", label: t.alertDrawer.bearishCount, hasThreshold: true },
-    { value: "high_importance_bearish_news", label: t.alertDrawer.highImportanceBearish, hasThreshold: false },
-  ];
-  const [ruleType, setRuleType] = useState<AlertRuleType>("risk_high");
-  const [threshold, setThreshold] = useState("");
-  const [saved, setSaved] = useState(false);
+  const { locale } = useLocale();
+  const isZh = locale === "zh";
   const backdropRef = useRef<HTMLDivElement>(null);
+  const [monitors, setMonitors] = useState<ExistingMonitor[]>([]);
+  const [mode, setMode] = useState<"choose" | "new">("choose");
+  const [adding, setAdding] = useState<string | null>(null);
+  const [done, setDone] = useState(false);
 
-  const selectedRule = RULE_TYPE_OPTIONS.find((r) => r.value === ruleType)!;
-
-  // Reset state when opened
+  // Fetch existing monitors
   useEffect(() => {
-    if (open) {
-      setRuleType("risk_high");
-      setThreshold("");
-      setSaved(false);
-    }
+    if (!open) return;
+    setMode("choose");
+    setDone(false);
+    setAdding(null);
+    fetch("/api/missions/")
+      .then((r) => r.json())
+      .then((data) => setMonitors(data.missions ?? []))
+      .catch(() => setMonitors([]));
   }, [open]);
 
-  const handleSave = () => {
-    const rule = {
-      id: `rule-${Date.now()}`,
-      scope: "stock" as const,
-      target: ticker,
-      rule_type: ruleType,
-      threshold_value: selectedRule.hasThreshold ? parseFloat(threshold) || undefined : undefined,
-      active: true,
-    };
-
+  const addToExisting = async (monitorId: string) => {
+    setAdding(monitorId);
     try {
-      const stored = localStorage.getItem(ALERTS_KEY);
-      const rules = stored ? JSON.parse(stored) : [];
-      rules.push(rule);
-      localStorage.setItem(ALERTS_KEY, JSON.stringify(rules));
+      const res = await fetch(`/api/missions/${monitorId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ add_ticker: ticker.toUpperCase() }),
+      });
+      if (res.ok) {
+        setDone(true);
+        setTimeout(() => onClose(), 800);
+      }
     } catch {
-      // ignore
+      // silent
+    } finally {
+      setAdding(null);
     }
-
-    setSaved(true);
-    setTimeout(() => onClose(), 800);
   };
 
   if (!open) return null;
+
+  const alreadyIn = monitors.filter((m) =>
+    m.scope_tickers.includes(ticker.toUpperCase())
+  );
+  const canAdd = monitors.filter(
+    (m) => !m.scope_tickers.includes(ticker.toUpperCase())
+  );
 
   return (
     <div
@@ -77,79 +71,113 @@ export default function SetAlertDrawer({ ticker, open, onClose }: SetAlertDrawer
       onClick={(e) => { if (e.target === backdropRef.current) onClose(); }}
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm animate-fade-in"
     >
-      <div className="w-full sm:max-w-md bg-[var(--color-surface)] border border-[var(--color-border)] rounded-t-2xl sm:rounded-2xl p-5 shadow-2xl animate-slide-up">
+      <div className="w-full sm:max-w-md bg-[var(--color-surface)] border border-[var(--color-border)] rounded-t-2xl sm:rounded-2xl p-5 shadow-2xl animate-slide-up max-h-[80vh] overflow-y-auto">
         {/* Header */}
-        <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center justify-between mb-1">
           <h3 className="text-sm font-semibold text-[var(--color-text)]">
-            {t.alertDrawer.setAlert} {ticker}
+            {isZh ? "加入监控" : "Add to Monitor"}
           </h3>
-          <button
-            onClick={onClose}
-            className="text-[var(--color-text-muted)] hover:text-[var(--color-text)] text-lg leading-none transition-colors"
-          >
-            &times;
-          </button>
+          <button onClick={onClose} className="text-[var(--color-text-muted)] hover:text-[var(--color-text)] text-lg leading-none">&times;</button>
         </div>
+        <p className="text-xs text-[var(--color-text-muted)] mb-4">
+          {isZh
+            ? `把 ${ticker} 加入一个监控，系统后续会按条件持续帮你盯着。`
+            : `Add ${ticker} to a monitor so the system keeps watching it for you.`}
+        </p>
 
-        {saved ? (
+        {/* Done state */}
+        {done && (
           <div className="flex flex-col items-center gap-2 py-6">
             <span className="text-risk-low text-2xl">&#10003;</span>
-            <p className="text-sm text-[var(--color-text)]">{t.alertDrawer.alertSaved}</p>
+            <p className="text-sm text-[var(--color-text)]">{isZh ? "已加入监控" : "Added to monitor"}</p>
           </div>
-        ) : (
-          <>
-            {/* Condition */}
-            <div className="flex flex-col gap-1 mb-3">
-              <label className="text-xs text-[var(--color-text-muted)] uppercase">{t.alertDrawer.condition}</label>
-              <select
-                value={ruleType}
-                onChange={(e) => setRuleType(e.target.value as AlertRuleType)}
-                className="px-3 py-2 rounded-lg bg-surface border border-[var(--color-border)] text-sm text-[var(--color-text)] focus:outline-none focus:border-[var(--color-primary)]"
-              >
-                {RULE_TYPE_OPTIONS.map((o) => (
-                  <option key={o.value} value={o.value}>{o.label}</option>
+        )}
+
+        {/* Choose mode: existing or new */}
+        {!done && mode === "choose" && (
+          <div className="space-y-3">
+            {/* Already monitoring */}
+            {alreadyIn.length > 0 && (
+              <div className="text-xs text-[var(--color-text-muted)] mb-2">
+                {isZh ? `${ticker} 已在以下监控中：` : `${ticker} is already in:`}
+                {alreadyIn.map((m) => (
+                  <span key={m.id} className="ml-1 px-1.5 py-0.5 rounded bg-[var(--color-primary)]/10 text-[var(--color-primary)]">{m.name}</span>
                 ))}
-              </select>
+              </div>
+            )}
+
+            {/* Existing monitors to join */}
+            {canAdd.length > 0 && (
+              <>
+                <p className="text-[10px] text-[var(--color-text-muted)] uppercase tracking-wider">
+                  {isZh ? "加入已有监控" : "Add to existing"}
+                </p>
+                {canAdd.map((m) => (
+                  <button
+                    key={m.id}
+                    onClick={() => addToExisting(m.id)}
+                    disabled={adding !== null}
+                    className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg border border-[var(--color-border)] hover:border-[var(--color-primary)]/30 transition-colors text-left disabled:opacity-50"
+                  >
+                    <div>
+                      <span className="text-sm text-[var(--color-text)] font-medium">{m.name}</span>
+                      <span className="block text-[10px] text-[var(--color-text-muted)]">
+                        {m.scope_tickers.length} {isZh ? "只股票" : "stocks"}
+                      </span>
+                    </div>
+                    <span className="text-xs text-[var(--color-primary)]">
+                      {adding === m.id ? "..." : (isZh ? "加入" : "Add")}
+                    </span>
+                  </button>
+                ))}
+              </>
+            )}
+
+            {/* Divider */}
+            <div className="flex items-center gap-2 pt-1">
+              <div className="flex-1 h-px bg-[var(--color-border)]" />
+              <span className="text-[10px] text-[var(--color-text-muted)]">{isZh ? "或" : "or"}</span>
+              <div className="flex-1 h-px bg-[var(--color-border)]" />
             </div>
 
-            {/* Threshold */}
-            <div className="flex flex-col gap-1 mb-4">
-              <label className="text-xs text-[var(--color-text-muted)] uppercase">{t.alertDrawer.threshold}</label>
-              <input
-                type="number"
-                step="any"
-                value={threshold}
-                onChange={(e) => setThreshold(e.target.value)}
-                disabled={!selectedRule.hasThreshold}
-                placeholder={selectedRule.hasThreshold ? "e.g. 3" : t.alertDrawer.na}
-                className="px-3 py-2 rounded-lg bg-surface border border-[var(--color-border)] text-sm text-[var(--color-text)] placeholder-[var(--color-text-muted)] focus:outline-none focus:border-[var(--color-primary)] disabled:opacity-50"
-              />
-            </div>
+            {/* New monitor */}
+            <button
+              onClick={() => setMode("new")}
+              className="w-full px-3 py-2.5 rounded-lg border border-dashed border-[var(--color-border)] hover:border-[var(--color-primary)]/30 transition-colors text-left"
+            >
+              <span className="text-sm text-[var(--color-text)] font-medium">
+                {isZh ? "新建监控" : "Create new monitor"}
+              </span>
+              <span className="block text-[10px] text-[var(--color-text-muted)]">
+                {isZh ? "为这只股票创建一个新的监控" : "Create a new monitor for this stock"}
+              </span>
+            </button>
 
-            {/* Actions */}
-            <div className="flex items-center gap-2">
-              <button
-                onClick={handleSave}
-                className="flex-1 px-4 py-2.5 rounded-lg bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-sm font-medium transition-colors"
-              >
-                {t.alertDrawer.saveAlert}
-              </button>
-              <button
-                onClick={onClose}
-                className="px-4 py-2.5 rounded-lg border border-[var(--color-border)] text-sm text-[var(--color-text-muted)] hover:text-[var(--color-text)] transition-colors"
-              >
-                {t.common.cancel}
-              </button>
-            </div>
-
-            {/* Link to advanced settings */}
-            <p className="text-[10px] text-[var(--color-text-muted)]/60 mt-3 text-center">
-              {t.alertDrawer.needMoreOptions}{" "}
-              <a href={`/settings/alerts?ticker=${ticker}`} className="text-[var(--color-primary)] hover:text-[var(--color-primary)] transition-colors">
-                {t.alertDrawer.openAdvanced}
-              </a>
+            {/* Guardrail */}
+            <p className="text-[10px] text-[var(--color-text-muted)]/50 text-center pt-2">
+              {isZh ? "监控只负责发现变化并提醒你，不会替你交易。" : "Monitors detect changes and alert you — they never trade."}
             </p>
-          </>
+          </div>
+        )}
+
+        {/* New monitor creation form */}
+        {!done && mode === "new" && (
+          <div>
+            <button
+              onClick={() => setMode("choose")}
+              className="text-xs text-[var(--color-text-muted)] hover:text-[var(--color-text)] transition-colors flex items-center gap-1 mb-3"
+            >
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="15 18 9 12 15 6"/></svg>
+              {isZh ? "返回" : "Back"}
+            </button>
+            <MissionCreateForm
+              onCreated={() => {
+                setDone(true);
+                setTimeout(() => onClose(), 800);
+              }}
+              defaultTicker={ticker}
+            />
+          </div>
         )}
       </div>
     </div>

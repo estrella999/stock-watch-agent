@@ -9,6 +9,25 @@ import type {
 } from "@/types";
 import { mockQuotes } from "@/data/mock";
 
+const sectorZh: Record<string, string> = {
+  Technology: "科技",
+  Healthcare: "医疗",
+  Financials: "金融",
+  Energy: "能源",
+  "Consumer Discretionary": "可选消费",
+  "Consumer Staples": "必选消费",
+  Industrials: "工业",
+  Materials: "材料",
+  Utilities: "公用事业",
+  "Real Estate": "房地产",
+  "Communication Services": "通信服务",
+  "Broad Market": "宽基指数",
+};
+
+function zhSector(s: string): string {
+  return sectorZh[s] ?? s;
+}
+
 /**
  * Compute allocation drift between current portfolio and investment plan.
  */
@@ -103,11 +122,10 @@ function checkRuleBreaches(
   for (const h of holdings) {
     const weightPct = h.weight * 100;
     if (weightPct > context.max_single_stock_weight) {
-      const quote = mockQuotes[h.ticker];
       breaches.push({
         type: "single_stock_max",
-        label: `${h.ticker} exceeds single-stock limit`,
-        detail: `${h.ticker}${quote ? ` (${quote.company_name})` : ""} weight ${weightPct.toFixed(0)}% > ${context.max_single_stock_weight}% max`,
+        label: `${h.ticker} 当前占比 ${weightPct.toFixed(0)}%，超过单股上限 ${context.max_single_stock_weight}%`,
+        detail: "",
         severity: "breach",
       });
     }
@@ -118,8 +136,8 @@ function checkRuleBreaches(
     if (sd.current_pct > context.max_sector_weight) {
       breaches.push({
         type: "sector_max",
-        label: `${sd.sector} exceeds sector limit`,
-        detail: `${sd.sector} weight ${sd.current_pct.toFixed(0)}% > ${context.max_sector_weight}% max (${sd.tickers.join(", ")})`,
+        label: `${zhSector(sd.sector)}板块占比 ${sd.current_pct.toFixed(0)}%，超过板块上限 ${context.max_sector_weight}%`,
+        detail: `包含 ${sd.tickers.join("、")}`,
         severity: "breach",
       });
     }
@@ -130,8 +148,8 @@ function checkRuleBreaches(
   if (cashWeight < context.cash_minimum) {
     breaches.push({
       type: "cash_minimum",
-      label: "Cash below minimum",
-      detail: `Current cash ${cashWeight.toFixed(0)}% < ${context.cash_minimum}% minimum — no liquidity buffer for opportunistic rebalancing`,
+      label: `现金占比 ${cashWeight.toFixed(0)}%，低于最低要求 ${context.cash_minimum}%`,
+      detail: "没有流动性缓冲用于再平衡",
       severity: "breach",
     });
   }
@@ -141,8 +159,8 @@ function checkRuleBreaches(
     if (context.restricted_sectors.includes(sd.sector) && sd.current_pct > 0) {
       breaches.push({
         type: "restricted_sector",
-        label: `Holdings in restricted sector: ${sd.sector}`,
-        detail: `${sd.sector} is restricted but portfolio holds ${sd.tickers.join(", ")} (${sd.current_pct.toFixed(0)}%)`,
+        label: `持有受限板块：${zhSector(sd.sector)}`,
+        detail: `当前持有 ${sd.tickers.join("、")}（占比 ${sd.current_pct.toFixed(0)}%）`,
         severity: "breach",
       });
     }
@@ -153,8 +171,8 @@ function checkRuleBreaches(
     if (context.excluded_tickers.includes(h.ticker)) {
       breaches.push({
         type: "excluded_ticker",
-        label: `Excluded ticker held: ${h.ticker}`,
-        detail: `${h.ticker} is on the exclusion list but currently held at ${(h.weight * 100).toFixed(0)}%`,
+        label: `持有排除标的：${h.ticker}`,
+        detail: `${h.ticker} 在排除列表中，当前占比 ${(h.weight * 100).toFixed(0)}%`,
         severity: "breach",
       });
     }

@@ -2,12 +2,11 @@
 
 import { useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
-import AlertsPanel from "@/components/settings/AlertsPanel";
 import InvestorContextPanel from "@/components/settings/InvestorContextPanel";
 import SystemQualityPanel from "@/components/settings/SystemQualityPanel";
 import { useLocale } from "@/i18n/context";
 
-const TAB_IDS = ["alerts", "context", "quality"] as const;
+const TAB_IDS = ["context", "quality"] as const;
 type TabId = (typeof TAB_IDS)[number];
 
 export default function SettingsPage() {
@@ -23,12 +22,10 @@ export default function SettingsPage() {
 function SettingsPageInner() {
   const { t } = useLocale();
   const searchParams = useSearchParams();
-  const defaultTicker = searchParams.get("ticker")?.toUpperCase() ?? "";
-  const initialTab = (searchParams.get("tab") as TabId) || "alerts";
+  const initialTab = (searchParams.get("tab") as TabId) || "context";
   const [activeTab, setActiveTab] = useState<TabId>(initialTab);
 
   const TABS: { id: TabId; label: string }[] = [
-    { id: "alerts", label: t.settingsPage.alerts },
     { id: "context", label: t.settingsPage.investmentPlan },
     { id: "quality", label: t.settingsPage.systemQuality },
   ];
@@ -65,9 +62,6 @@ function SettingsPageInner() {
       </div>
 
       {/* Tab content */}
-      {activeTab === "alerts" && (
-        <AlertsPanel defaultTicker={defaultTicker} />
-      )}
       {activeTab === "context" && <InvestorContextPanel />}
       {activeTab === "quality" && <SystemQualityPanel />}
     </div>

@@ -1228,18 +1228,55 @@ export const alertMessageZh: Record<string, string> = {
     "SMCI：检测到重要的坏消息新闻 —— SEC 对财务报告展开正式调查。",
 };
 
-/** Translate stress panel why_now text */
+/** Translate stress panel why_now text into readable two-line prose */
 export function translateWhyNow(text: string): string {
-  let result = text;
-  // "7D risk trend rising (score X)"
-  result = result.replace(/7D risk trend rising \(score (\d+)\)/g, "7天风险趋势上升（评分 $1）");
-  result = result.replace(/abnormal move flag active/g, "股价波动超出正常范围");
-  result = result.replace(/vol shift \+(\d+)%/g, "波动增幅 +$1%");
-  result = result.replace(/(\d+) high-importance bearish events?/g, "$1 条重要的坏消息事件");
-  result = result.replace(/earnings upcoming/g, "财报即将发布");
-  result = result.replace(/pending event exposure/g, "待决事件风险");
-  result = result.replace(/overnight gap sensitivity/g, "隔夜跳空风险");
-  return result;
+  const parts = text.replace(/\.$/, "").split(". ").map((s) => s.trim()).filter(Boolean);
+
+  const conclusions: string[] = [];
+  const evidence: string[] = [];
+
+  for (const part of parts) {
+    if (/7D risk trend rising/.test(part)) {
+      conclusions.push("最近 7 天风险持续上升");
+    } else if (/abnormal move flag active/.test(part)) {
+      conclusions.push("异常波动");
+    } else if (/vol shift \+(\d+)%/.test(part)) {
+      const pct = part.match(/vol shift \+(\d+)%/)?.[1] ?? "";
+      evidence.push(`波动增幅 +${pct}%`);
+    } else if (/(\d+) high-importance bearish event/.test(part)) {
+      const count = part.match(/(\d+) high-importance/)?.[1] ?? "";
+      evidence.push(`${count} 条重要负面事件`);
+    } else if (/earnings upcoming/.test(part)) {
+      conclusions.push("财报临近");
+    } else if (/pending event exposure/.test(part)) {
+      conclusions.push("待决事件风险");
+    } else if (/overnight gap sensitivity/.test(part)) {
+      // fold into "异常波动" context, skip standalone
+    }
+  }
+
+  // Special case: earnings + vol → single natural sentence
+  if (conclusions.length === 1 && conclusions[0] === "财报临近" && evidence.length > 0) {
+    return `财报临近，波动有所放大，建议近期留意。`;
+  }
+
+  // General: conclusion sentence + evidence sentence
+  const hasAbnormal = conclusions.includes("异常波动");
+  const hasNegative = evidence.some((e) => /负面事件/.test(e));
+
+  if (conclusions.includes("最近 7 天风险持续上升") && (hasAbnormal || hasNegative)) {
+    const drivers = [hasAbnormal && "异常波动", hasNegative && "负面事件"].filter(Boolean).join("和");
+    const line1 = `最近 7 天风险持续上升，主要受${drivers}影响。`;
+    const line2 = evidence.length > 0 ? evidence.join("，并出现 ").replace(/^/, "").concat("。") : "";
+    return line2 ? `${line1}\n${line2}` : line1;
+  }
+
+  // Fallback
+  const main = conclusions.length > 0 ? conclusions.join("，") : "近期变化较大";
+  if (evidence.length > 0) {
+    return `${main}，建议留意。\n${evidence.join("，")}。`;
+  }
+  return `${main}，建议留意。`;
 }
 
 // ── News rationale translations ──────────────────────────────

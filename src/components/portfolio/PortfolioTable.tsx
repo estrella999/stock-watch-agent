@@ -1,7 +1,7 @@
 "use client";
 
 import type { PortfolioHolding } from "@/types";
-import { getComputedRiskProfile, getQuote, getNews } from "@/services/overviewService";
+import { getComputedRiskProfile, getQuote } from "@/services/overviewService";
 import RiskBadge from "@/components/badges/RiskBadge";
 import TrendBadge from "@/components/badges/TrendBadge";
 import { useLocale } from "@/i18n/context";
@@ -18,7 +18,8 @@ export default function PortfolioTable({
   onRemove,
   onRowClick,
 }: PortfolioTableProps) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
+  const isZh = locale === "zh";
 
   if (holdings.length === 0) {
     return (
@@ -34,11 +35,10 @@ export default function PortfolioTable({
         <thead>
           <tr className="text-left text-xs text-[var(--color-text-muted)] uppercase border-b border-[var(--color-border)]">
             <th className="pb-2 pr-4">{t.common.ticker}</th>
-            <th className="pb-2 pr-4 text-right">{t.portfolioPage.weight}</th>
-            <th className="pb-2 pr-4">{t.common.sector}</th>
-            <th className="pb-2 pr-4">{t.common.risk}</th>
-            <th className="pb-2 pr-4">{t.common.trend}</th>
-            <th className="pb-2 pr-4">{t.portfolioPage.topNews}</th>
+            <th className="pb-2 pr-4 text-right hidden sm:table-cell">{isZh ? "现价" : "Price"}</th>
+            <th className="pb-2 pr-3 text-right">{isZh ? "日涨跌" : "1D"}</th>
+            <th className="pb-2 pr-3 text-right">{t.portfolioPage.weight}</th>
+            <th className="pb-2 pr-3 whitespace-nowrap">{isZh ? "风险" : "Risk"}</th>
             <th className="pb-2"></th>
           </tr>
         </thead>
@@ -46,9 +46,15 @@ export default function PortfolioTable({
           {holdings.map((h) => {
             const quote = getQuote(h.ticker);
             const risk = getComputedRiskProfile(h.ticker);
-            const news = getNews(h.ticker);
-            const topNews = news[0] ?? null;
             if (!quote || !risk) return null;
+
+            const perfColor =
+              quote.perf_1d > 0
+                ? "text-risk-low"
+                : quote.perf_1d < 0
+                  ? "text-risk-high"
+                  : "text-[var(--color-text-muted)]";
+            const perfSign = quote.perf_1d > 0 ? "+" : "";
 
             return (
               <tr
@@ -58,24 +64,25 @@ export default function PortfolioTable({
               >
                 <td className="py-3 pr-4">
                   <span className="font-semibold text-[var(--color-text)]">{h.ticker}</span>
-                  <span className="block text-xs text-[var(--color-text-muted)]">
-                    {quote.company_name}
+                  <span className="block text-[11px] text-[var(--color-text-muted)]">
+                    {tSector(t, quote.sector)}
                   </span>
                 </td>
-                <td className="py-3 pr-4 text-right text-[var(--color-text)]">
+                <td className="py-3 pr-4 text-right text-[var(--color-text)] font-medium tabular-nums hidden sm:table-cell">
+                  ${quote.current_price.toFixed(2)}
+                </td>
+                <td className={`py-3 pr-3 text-right font-medium tabular-nums ${perfColor}`}>
+                  {perfSign}{quote.perf_1d.toFixed(2)}%
+                </td>
+                <td className="py-3 pr-3 text-right text-[var(--color-text-muted)] tabular-nums">
                   {(h.weight * 100).toFixed(0)}%
                 </td>
-                <td className="py-3 pr-4 text-[var(--color-text-muted)]">{tSector(t, quote.sector)}</td>
-                <td className="py-3 pr-4">
-                  <RiskBadge level={risk.risk_level} compact />
-                </td>
-                <td className="py-3 pr-4">
-                  <TrendBadge trend={risk.risk_trend_7d} />
-                </td>
-                <td className="py-3 pr-4 max-w-[180px]">
-                  <span className="text-xs text-[var(--color-text-muted)] truncate block">
-                    {topNews?.title ?? "—"}
-                  </span>
+                <td className="py-3 pr-3">
+                  <div className="flex items-center gap-1 whitespace-nowrap">
+                    <RiskBadge level={risk.risk_level} compact />
+                    <span className="text-[10px] text-[var(--color-text-muted)]/40">·</span>
+                    <TrendBadge trend={risk.risk_trend_7d} />
+                  </div>
                 </td>
                 <td className="py-3">
                   <button

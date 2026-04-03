@@ -12,6 +12,36 @@ export type AlertRuleType =
   | "bearish_news_count"
   | "high_importance_bearish_news";
 
+// ── Monitor (unified missions + alerts) ─────────────────────
+
+export type MonitorSignalType = "risk_up" | "event_window" | "abnormal_volatility" | "any_change";
+export type MonitorThresholdType = "daily_drop_pct" | "bearish_news_count" | "risk_score";
+export type MonitorProfile = "watch_risk" | "earnings" | "big_moves" | "custom";
+export type MonitorFrequency = "hourly" | "daily" | "manual";
+
+export interface MonitorSignal {
+  type: MonitorSignalType;
+}
+
+export interface MonitorThreshold {
+  type: MonitorThresholdType;
+  op: ">=" | ">" | "<=" | "<";
+  value: number;
+}
+
+export interface Monitor {
+  id: string;
+  name: string;
+  scope_tickers: string[];
+  frequency: MonitorFrequency;
+  profile: MonitorProfile;
+  signals: MonitorSignal[];
+  thresholds: MonitorThreshold[];
+  enabled: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
 // ── Core data models ─────────────────────────────────────────
 
 export interface StockQuote {
@@ -84,6 +114,16 @@ export interface WatchlistItem {
   top_news_sentiment: Sentiment;
   top_news_event_tier?: EventTier;
   last_updated: string;
+  /** Upcoming event within ~7 trading days, if any */
+  upcoming_event?: { type: EventType; date: string; label: string };
+  /** Volume ratio vs 20-day average; >2.0 = abnormal */
+  volume_ratio?: number;
+  /** 7-day price points for sparkline (normalized close prices) */
+  spark_7d?: number[];
+  /** Pre-market price change % (shown when session is pre_market) */
+  perf_premarket?: number;
+  /** After-hours price change % (shown when session is after_hours) */
+  perf_afterhours?: number;
 }
 
 export interface PortfolioHolding {

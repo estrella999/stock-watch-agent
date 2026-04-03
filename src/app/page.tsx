@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useEffect, useCallback } from "react";
-import SearchInput from "@/components/shared/SearchInput";
+import TickerAutocomplete from "@/components/shared/TickerAutocomplete";
 import TickerChip from "@/components/shared/TickerChip";
 import RiskBadge from "@/components/badges/RiskBadge";
 import RiskScoreLabel from "@/components/shared/RiskScoreLabel";
@@ -224,7 +224,7 @@ export default function HomePage() {
 
       {/* ── Search ── */}
       <div className="w-full">
-        <SearchInput onSubmit={handleSearch} large />
+        <TickerAutocomplete onSelect={handleSearch} large />
         {searchError && (
           <div className="mt-3 rounded-lg bg-[var(--color-surface)] border border-[var(--color-border)] px-4 py-3">
             <p className="text-sm text-[var(--color-text-muted)] mb-2">

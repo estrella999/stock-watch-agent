@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { AlertScope, AlertRuleType } from "@/types";
 import { useLocale } from "@/i18n/context";
+import TickerAutocomplete from "@/components/shared/TickerAutocomplete";
 
 interface AlertRuleBuilderProps {
   onSubmit: (rule: {
@@ -84,14 +85,22 @@ export default function AlertRuleBuilder({
           <label className="text-xs text-[var(--color-text-muted)] uppercase">
             {scope === "stock" ? t.common.ticker : scope === "sector" ? t.common.sector : t.alertsPanel.targetLabel}
           </label>
-          <input
-            type="text"
-            value={scope === "portfolio" ? t.alertsPanel.scopePortfolio.toLowerCase() : target}
-            onChange={(e) => setTarget(e.target.value)}
-            disabled={scope === "portfolio"}
-            placeholder={scope === "stock" ? t.alertsPanel.tickerPlaceholder : t.alertsPanel.sectorPlaceholder}
-            className="px-3 py-2 rounded-lg bg-surface border border-[var(--color-border)] text-sm text-[var(--color-text)] placeholder-[var(--color-text-muted)] focus:outline-none focus:border-[var(--color-primary)] disabled:opacity-50"
-          />
+          {scope === "stock" ? (
+            <TickerAutocomplete
+              onSelect={(tk) => setTarget(tk)}
+              placeholder={t.alertsPanel.tickerPlaceholder}
+              clearOnSelect={false}
+            />
+          ) : (
+            <input
+              type="text"
+              value={scope === "portfolio" ? t.alertsPanel.scopePortfolio.toLowerCase() : target}
+              onChange={(e) => setTarget(e.target.value)}
+              disabled={scope === "portfolio"}
+              placeholder={t.alertsPanel.sectorPlaceholder}
+              className="px-3 py-2 rounded-lg bg-surface border border-[var(--color-border)] text-sm text-[var(--color-text)] placeholder-[var(--color-text-muted)] focus:outline-none focus:border-[var(--color-primary)] disabled:opacity-50"
+            />
+          )}
         </div>
 
         {/* Rule type */}

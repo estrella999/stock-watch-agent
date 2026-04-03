@@ -6,7 +6,7 @@
  * Provider-agnostic: calls only marketDataService public methods.
  * Does NOT write to the store — the runner handles all persistence.
  */
-import type { StockQuote, RiskProfile } from "@/types";
+import type { StockQuote, RiskProfile, MonitorThreshold } from "@/types";
 import { getQuote, getRiskMetrics, type DataSource } from "@/services/marketDataService";
 import { dataSnapshots, type DataSnapshotRow } from "@/lib/db";
 import { mockNews } from "@/data/mock";
@@ -48,7 +48,8 @@ const PRICE_MOVE_THRESHOLD_PCT = 2;
 
 export async function runMonitoringJob(
   tickers: string[],
-  triggerTypes: string[]
+  triggerTypes: string[],
+  thresholds?: MonitorThreshold[]
 ): Promise<MonitoringResult> {
   const scanned: TickerScanResult[] = [];
   const candidates: TickerScanResult[] = [];
@@ -57,7 +58,7 @@ export async function runMonitoringJob(
 
   for (const ticker of tickers) {
     try {
-      const result = await scanTicker(ticker, triggerTypes);
+      const result = await scanTicker(ticker, triggerTypes, thresholds);
       scanned.push(result);
 
       if (result.changes.length > 0) {
@@ -80,7 +81,8 @@ export async function runMonitoringJob(
 
 async function scanTicker(
   ticker: string,
-  triggerTypes: string[]
+  triggerTypes: string[],
+  thresholds?: MonitorThreshold[]
 ): Promise<TickerScanResult> {
   // Fetch current data from provider (or mock fallback)
   const quoteResult = await getQuote(ticker);
@@ -101,7 +103,7 @@ async function scanTicker(
 
   // Detect changes
   const changes = detectChanges(
-    quote, risk, previousSnapshot, triggerTypes
+    quote, risk, previousSnapshot, triggerTypes, newsNeg, thresholds
   );
 
   const combinedDataSource = resolveDataSource(
@@ -126,7 +128,9 @@ function detectChanges(
   quote: StockQuote,
   risk: RiskProfile,
   prev: DataSnapshotRow | null,
-  triggerTypes: string[]
+  triggerTypes: string[],
+  bearishNewsCount?: number,
+  thresholds?: MonitorThreshold[]
 ): ChangeSignal[] {
   const changes: ChangeSignal[] = [];
   const checkAll = triggerTypes.includes("any_change");
@@ -199,6 +203,43 @@ function detectChanges(
   // Event window (mock events for v1.1)
   // This is handled by the risk logic service downstream, not here.
   // The event_window trigger type is honored via the risk protocol.
+
+  // ── Threshold checks (from monitor config) ───────────────
+  if (thresholds && thresholds.length > 0) {
+    for (const t of thresholds) {
+      const meetsThreshold = (actual: number) => {
+        if (t.op === ">=") return actual >= t.value;
+        if (t.op === ">") return actual > t.value;
+        if (t.op === "<=") return actual <= t.value;
+        if (t.op === "<") return actual < t.value;
+        return false;
+      };
+
+      if (t.type === "daily_drop_pct" && meetsThreshold(Math.abs(Math.min(0, quote.perf_1d)))) {
+        changes.push({
+          type: "price_move",
+          description: `Daily drop ${quote.perf_1d.toFixed(2)}% exceeded threshold ${t.value}%`,
+          magnitude: Math.min(Math.abs(quote.perf_1d) * 15, 90),
+        });
+      }
+
+      if (t.type === "bearish_news_count" && bearishNewsCount != null && meetsThreshold(bearishNewsCount)) {
+        changes.push({
+          type: "risk_score_up",
+          description: `${bearishNewsCount} bearish news items (threshold: ${t.value})`,
+          magnitude: Math.min(bearishNewsCount * 20, 80),
+        });
+      }
+
+      if (t.type === "risk_score" && meetsThreshold(risk.risk_score)) {
+        changes.push({
+          type: "risk_score_up",
+          description: `Risk score ${risk.risk_score} exceeded threshold ${t.value}`,
+          magnitude: risk.risk_score,
+        });
+      }
+    }
+  }
 
   return changes;
 }

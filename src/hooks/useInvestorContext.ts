@@ -51,5 +51,8 @@ export function useInvestorContext() {
     [context.muted_tickers]
   );
 
-  return { context, update, isFocusSector, isMuted };
+  /** Whether user has ever saved a custom plan (vs. using defaults) */
+  const hasCustomPlan = typeof window !== "undefined" && !!localStorage.getItem(STORAGE_KEY);
+
+  return { context, update, isFocusSector, isMuted, hasCustomPlan };
 }

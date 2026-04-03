@@ -47,6 +47,7 @@ export interface Translations {
     created: string;
     updated: string;
     skipped: string;
+    noResults: string;
     networkError: string;
     failedToCreate: string;
   };
@@ -570,8 +571,6 @@ export interface Translations {
     threshold: string;
     saveAlert: string;
     alertSaved: string;
-    needMoreOptions: string;
-    openAdvanced: string;
     riskHigh: string;
     riskRising: string;
     dailyDrop: string;
@@ -627,6 +626,51 @@ export interface Translations {
     topNews: string;
     oneDayCol: string;
     fiveDayCol: string;
+    // Market status
+    marketOpen: string;
+    preMarket: string;
+    afterHours: string;
+    marketClosed: string;
+    dataAsOf: string;
+    // Undo remove
+    removedUndo: string;
+    undo: string;
+    // Filter count
+    filterCount: string;
+    // Events & volume
+    earningsIn: string;
+    eventIn: string;
+    tomorrow: string;
+    today: string;
+    daysAway: string;
+    highVolume: string;
+    // Grouping
+    groupBySector: string;
+    sevenDayCol: string;
+    // Add stock
+    addStock: string;
+    addPlaceholder: string;
+    alreadyAdded: string;
+    addedTicker: string;
+    tickerNotFound: string;
+    // Pre/after market
+    preMarketCol: string;
+    afterHoursCol: string;
+    // Display toggle
+    showAbsolute: string;
+    showPercent: string;
+    // Drag & batch
+    sortCustom: string;
+    selectedCount: string;
+    batchRemove: string;
+    batchCompare: string;
+    batchRemoved: string;
+    clearSelection: string;
+    // Control bar restructured
+    groupNone: string;
+    groupSector: string;
+    groupLabel: string;
+    sortLabel: string;
   };
   // Compare page
   comparePage: {
@@ -769,6 +813,10 @@ export interface Translations {
     allWithinPlan: string;
     driftDisclaimer: string;
     helper: string;
+    expandDetail: string;
+    collapseDetail: string;
+    summaryMaterial: string;
+    summaryMinor: string;
     guardrailText: string;
   };
   // Investor Context Panel strings

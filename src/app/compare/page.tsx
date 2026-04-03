@@ -6,7 +6,7 @@ import SectionCard from "@/components/cards/SectionCard";
 import CompareTable from "@/components/compare/CompareTable";
 import type { CompareStock } from "@/components/compare/CompareTable";
 import TickerChip from "@/components/shared/TickerChip";
-import SearchInput from "@/components/shared/SearchInput";
+import TickerAutocomplete from "@/components/shared/TickerAutocomplete";
 import { getComputedRiskProfile, getQuote, getNews, getSupportedTickers } from "@/services/overviewService";
 import { useLocale } from "@/i18n/context";
 
@@ -83,9 +83,10 @@ function ComparePageInner() {
       {/* Search to add stocks */}
       {selectedTickers.length < MAX_COMPARE && (
         <div className="mb-4 max-w-md">
-          <SearchInput
-            onSubmit={addTicker}
+          <TickerAutocomplete
+            onSelect={addTicker}
             placeholder={t.comparePage.addPlaceholder}
+            exclude={selectedTickers}
           />
         </div>
       )}

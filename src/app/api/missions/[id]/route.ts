@@ -105,6 +105,14 @@ export async function PATCH(request: Request, { params }: RouteParams) {
     updates.frequency = body.frequency;
   }
 
+  // Add single ticker (from stock page drawer)
+  if (body.add_ticker !== undefined) {
+    const tk = typeof body.add_ticker === "string" ? body.add_ticker.trim().toUpperCase() : "";
+    if (tk && !mission.scope_tickers.includes(tk) && mission.scope_tickers.length < 50) {
+      updates.scope_tickers = [...mission.scope_tickers, tk];
+    }
+  }
+
   if (Object.keys(updates).length === 0) {
     return NextResponse.json({ error: "No valid fields to update" }, { status: 400 });
   }

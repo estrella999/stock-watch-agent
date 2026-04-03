@@ -6,6 +6,7 @@ import { useInvestorContext } from "@/hooks/useInvestorContext";
 import SectionCard from "@/components/cards/SectionCard";
 import { useLocale } from "@/i18n/context";
 import { useToast } from "@/components/shared/Toast";
+import TickerAutocomplete from "@/components/shared/TickerAutocomplete";
 
 const SECTOR_KEYS = [
   "technology",
@@ -66,8 +67,6 @@ function OptionGrid<T extends string>({
 export default function InvestorContextPanel() {
   const { context, update } = useInvestorContext();
   const [draft, setDraft] = useState<InvestorContext>(context);
-  const [mutedInput, setMutedInput] = useState("");
-  const [excludedInput, setExcludedInput] = useState("");
   const { t } = useLocale();
   const { toast } = useToast();
 
@@ -124,29 +123,6 @@ export default function InvestorContextPanel() {
     setDraft({ ...draft, restricted_sectors: next });
   };
 
-  const addMuted = () => {
-    const ticker = mutedInput.trim().toUpperCase();
-    if (ticker && !draft.muted_tickers.includes(ticker)) {
-      setDraft({ ...draft, muted_tickers: [...draft.muted_tickers, ticker] });
-      setMutedInput("");
-    }
-  };
-
-  const removeMuted = (ticker: string) => {
-    setDraft({ ...draft, muted_tickers: draft.muted_tickers.filter((t) => t !== ticker) });
-  };
-
-  const addExcluded = () => {
-    const ticker = excludedInput.trim().toUpperCase();
-    if (ticker && !draft.excluded_tickers.includes(ticker)) {
-      setDraft({ ...draft, excluded_tickers: [...draft.excluded_tickers, ticker] });
-      setExcludedInput("");
-    }
-  };
-
-  const removeExcluded = (ticker: string) => {
-    setDraft({ ...draft, excluded_tickers: draft.excluded_tickers.filter((t) => t !== ticker) });
-  };
 
   const updateAllocation = (sector: string, value: string) => {
     const num = parseFloat(value);
@@ -196,23 +172,25 @@ export default function InvestorContextPanel() {
         </p>
 
         {/* ── Advanced Settings (accordion) ── */}
-        <div className="border-t border-[var(--color-border)] pt-3">
+        <div className="border-t border-[var(--color-border)] pt-4">
           <button
             onClick={() => setAdvancedOpen(!advancedOpen)}
-            className="flex items-center justify-between w-full text-left"
+            className="flex items-center justify-between w-full text-left group rounded-lg px-3 py-2.5 -mx-3 hover:bg-[var(--color-surface-overlay)] transition-colors"
           >
-            <span className="text-xs font-medium text-[var(--color-text-muted)]">
-              {t.plan.advancedTitle}
-            </span>
-            <span className="text-[10px] text-[var(--color-text-muted)] transition-transform duration-200" style={{ transform: advancedOpen ? "rotate(180deg)" : "rotate(0deg)" }}>
+            <div className="flex flex-col gap-0.5">
+              <span className="text-sm font-medium text-[var(--color-text)]">
+                {t.plan.advancedTitle}
+              </span>
+              <span className="text-[11px] text-[var(--color-text-muted)]">
+                {t.plan.advancedDesc}
+              </span>
+            </div>
+            <span className="text-xs text-[var(--color-text-muted)] group-hover:text-[var(--color-text)] transition-all duration-200 ml-3 shrink-0" style={{ transform: advancedOpen ? "rotate(180deg)" : "rotate(0deg)", display: "inline-block" }}>
               ▼
             </span>
           </button>
           {advancedOpen && (
             <div className="mt-3 animate-fade-in">
-              <p className="text-[10px] text-[var(--color-text-muted)] mb-4">
-                {t.plan.advancedDesc}
-              </p>
 
               {/* Playbook Style */}
               <div className="mb-5">
@@ -263,20 +241,13 @@ export default function InvestorContextPanel() {
                 <p className="text-[11px] text-[var(--color-text-muted)]/60 mb-2">
                   {t.investorPanel.mutedTickersDesc}
                 </p>
-                <div className="flex gap-2 mb-2">
-                  <input
-                    type="text"
-                    value={mutedInput}
-                    onChange={(e) => setMutedInput(e.target.value)}
-                    onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addMuted())}
-                    placeholder={t.investorPanel.enterTicker}
-                    className="flex-1 px-3 py-1.5 text-sm rounded-md bg-surface border border-[var(--color-border)] text-[var(--color-text)] placeholder-[var(--color-text-muted)] focus:outline-none focus:border-[var(--color-primary)] transition-colors"
-                  />
-                  <button onClick={addMuted} className="px-3 py-1.5 text-sm rounded-md bg-[var(--color-surface-overlay)] border border-[var(--color-border)] text-[var(--color-text)] hover:text-[var(--color-text)] transition-colors">
-                    {t.investorPanel.add}
-                  </button>
-                </div>
-                <TickerChipList items={draft.muted_tickers} onRemove={removeMuted} emptyText={t.investorPanel.noTickersMuted} />
+                <TickerAutocomplete
+                  mode="multi"
+                  value={draft.muted_tickers}
+                  onChange={(tickers) => setDraft({ ...draft, muted_tickers: tickers })}
+                  placeholder={t.investorPanel.enterTicker}
+                  exclude={draft.excluded_tickers}
+                />
               </div>
 
               {/* ── Allocation & Rules (from old Investment Plan) ── */}
@@ -382,20 +353,13 @@ export default function InvestorContextPanel() {
           <p className="text-[11px] text-[var(--color-text-muted)]/60 mb-2">
             {t.investorPanel.excludedTickersDesc}
           </p>
-          <div className="flex gap-2 mb-2">
-            <input
-              type="text"
-              value={excludedInput}
-              onChange={(e) => setExcludedInput(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addExcluded())}
-              placeholder={t.investorPanel.enterTicker}
-              className="flex-1 px-3 py-1.5 text-sm rounded-md bg-surface border border-[var(--color-border)] text-[var(--color-text)] placeholder-[var(--color-text-muted)] focus:outline-none focus:border-[var(--color-primary)] transition-colors"
-            />
-            <button onClick={addExcluded} className="px-3 py-1.5 text-sm rounded-md bg-[var(--color-surface-overlay)] border border-[var(--color-border)] text-[var(--color-text)] hover:text-[var(--color-text)] transition-colors">
-              {t.investorPanel.add}
-            </button>
-          </div>
-              <TickerChipList items={draft.excluded_tickers} onRemove={removeExcluded} emptyText={t.investorPanel.noTickersExcluded} />
+          <TickerAutocomplete
+            mode="multi"
+            value={draft.excluded_tickers}
+            onChange={(tickers) => setDraft({ ...draft, excluded_tickers: tickers })}
+            placeholder={t.investorPanel.enterTicker}
+            exclude={draft.muted_tickers}
+          />
               </div>
             </div>
           )}
@@ -452,34 +416,6 @@ function NumberInput({
   );
 }
 
-function TickerChipList({
-  items,
-  onRemove,
-  emptyText,
-}: {
-  items: string[];
-  onRemove: (t: string) => void;
-  emptyText: string;
-}) {
-  if (items.length === 0) {
-    return <p className="text-xs text-[var(--color-text-muted)]/60">{emptyText}</p>;
-  }
-  return (
-    <div className="flex flex-wrap gap-1.5">
-      {items.map((t) => (
-        <span
-          key={t}
-          className="inline-flex items-center gap-1 px-2 py-0.5 text-xs rounded-md bg-[var(--color-surface-overlay)] border border-[var(--color-border)] text-[var(--color-text-muted)]"
-        >
-          {t}
-          <button onClick={() => onRemove(t)} className="text-[var(--color-text-muted)]/60 hover:text-risk-high transition-colors">
-            &times;
-          </button>
-        </span>
-      ))}
-    </div>
-  );
-}
 
 function InfluenceRow({ label, description }: { label: string; description: string }) {
   return (

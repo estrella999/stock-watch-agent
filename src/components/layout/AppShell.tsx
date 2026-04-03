@@ -8,7 +8,6 @@ import { ToastProvider } from "@/components/shared/Toast";
 import Navbar from "./Navbar";
 import Sidebar from "./Sidebar";
 import BottomTabBar from "./BottomTabBar";
-import DisclaimerBanner from "./DisclaimerBanner";
 import DemoBanner from "./DemoBanner";
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
@@ -22,7 +21,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <ToastProvider>
           <div className="flex flex-col h-screen overflow-hidden">
             <DemoBanner />
-            <DisclaimerBanner />
             <Navbar
               onMenuToggle={() => setSidebarOpen(!sidebarOpen)}
               hideSearch={isHome}

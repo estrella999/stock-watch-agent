@@ -28,12 +28,12 @@ export default function TrendBadge({ trend }: TrendBadgeProps) {
     },
   };
 
-  const { icon, label, className } = config[trend];
+  const { label, className } = config[trend];
   return (
     <span
-      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium border ${className}`}
+      className={`inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium border ${className}`}
     >
-      {icon} {label}
+      {label}
     </span>
   );
 }

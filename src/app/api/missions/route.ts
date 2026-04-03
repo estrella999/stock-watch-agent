@@ -86,46 +86,67 @@ export async function POST(request: Request) {
     );
   }
 
-  // ── Validate trigger_types ─────────────────────────────────
-  const validTriggers = ["risk_up", "event_window", "any_change"];
-  const triggerTypes = body.trigger_types;
-  if (!Array.isArray(triggerTypes) || triggerTypes.length === 0) {
-    return NextResponse.json(
-      { error: `trigger_types must be a non-empty array (valid: ${validTriggers.join(", ")})` },
-      { status: 400 }
+  // ── Validate signals + thresholds (new) or trigger_types (legacy) ──
+  const validSignals = ["risk_up", "event_window", "abnormal_volatility", "any_change"];
+  const validThresholdTypes = ["daily_drop_pct", "bearish_news_count", "risk_score"];
+
+  let signals: Array<{ type: string }> = [];
+  let thresholds: Array<{ type: string; op: string; value: number }> = [];
+  let triggerTypes: string[] = [];
+  const profile = (typeof body.profile === "string" ? body.profile : "custom") as string;
+
+  if (Array.isArray(body.signals)) {
+    // New format
+    signals = (body.signals as Array<{ type: string }>).filter(
+      (s) => s.type && validSignals.includes(s.type)
     );
+    thresholds = Array.isArray(body.thresholds)
+      ? (body.thresholds as Array<{ type: string; op: string; value: number }>).filter(
+          (t) => t.type && validThresholdTypes.includes(t.type) && typeof t.value === "number"
+        )
+      : [];
+    // Also populate trigger_types for backward compat with pipeline
+    triggerTypes = signals.map((s) => s.type);
+    if (thresholds.length > 0 && !triggerTypes.includes("any_change")) {
+      triggerTypes.push("any_change");
+    }
+  } else if (Array.isArray(body.trigger_types)) {
+    // Legacy format
+    triggerTypes = (body.trigger_types as string[]).filter((t) => validSignals.includes(t) || t === "risk_change");
+    signals = triggerTypes.map((t) => ({ type: t === "risk_change" ? "risk_up" : t }));
   }
-  const triggers = triggerTypes.filter((t): t is string =>
-    typeof t === "string" && validTriggers.includes(t)
-  );
-  if (triggers.length === 0) {
+
+  if (signals.length === 0 && thresholds.length === 0) {
     return NextResponse.json(
-      { error: `trigger_types contains no valid values (valid: ${validTriggers.join(", ")})` },
+      { error: "At least one signal or threshold condition is required" },
       { status: 400 }
     );
   }
 
   // ── Validate frequency ─────────────────────────────────────
   const frequency = body.frequency ?? "manual";
-  if (frequency !== "manual" && frequency !== "hourly") {
+  if (frequency !== "manual" && frequency !== "hourly" && frequency !== "daily") {
     return NextResponse.json(
-      { error: "frequency must be 'manual' or 'hourly'" },
+      { error: "frequency must be 'manual', 'hourly', or 'daily'" },
       { status: 400 }
     );
   }
 
-  // ── Create mission ─────────────────────────────────────────
+  // ── Create monitor ─────────────────────────────────────────
   const now = new Date().toISOString();
   const mission: MissionRow = {
     id: newId(),
     name,
     scope_type: scopeType,
     scope_tickers: tickers,
-    trigger_types: triggers,
+    trigger_types: triggerTypes.length > 0 ? triggerTypes : ["any_change"],
     frequency: frequency as "manual" | "hourly",
     status: "active",
     created_at: now,
     updated_at: now,
+    signals: signals as MissionRow["signals"],
+    thresholds: thresholds as MissionRow["thresholds"],
+    profile: profile as MissionRow["profile"],
   };
 
   missions.insert(mission);
